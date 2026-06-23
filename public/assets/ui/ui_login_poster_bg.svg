@@ -1,0 +1,71 @@
+<svg width="430" height="760" viewBox="0 0 430 760" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="760" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E7C487"/>
+      <stop offset="0.45" stop-color="#D9AD67"/>
+      <stop offset="1" stop-color="#3C281B"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(215 164) rotate(90) scale(140 160)">
+      <stop stop-color="#FFE6A3" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#DFAE54" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#8E4E28" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="centerGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(216 320) rotate(90) scale(250 190)">
+      <stop stop-color="#FAD389" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#8A4A2B" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#2B160B" flood-opacity="0.45"/>
+    </filter>
+    <pattern id="grain" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M6 7h1M22 17h1M37 30h1M15 36h1M30 5h1" stroke="#6A4328" stroke-opacity="0.22" stroke-width="1"/>
+      <circle cx="9" cy="25" r="1" fill="#F7DCA0" fill-opacity="0.22"/>
+      <circle cx="35" cy="11" r="1" fill="#6A4328" fill-opacity="0.18"/>
+    </pattern>
+  </defs>
+
+  <rect width="430" height="760" rx="6" fill="url(#paper)"/>
+  <rect width="430" height="760" fill="url(#grain)" opacity="0.55"/>
+  <rect width="430" height="760" fill="url(#centerGlow)"/>
+
+  <path d="M-26 20C34 68 67 66 119 28C80 92 31 126-20 101" fill="#215B5A" opacity="0.62"/>
+  <path d="M-18 66C42 112 96 106 147 48" stroke="#B94E32" stroke-width="15" stroke-linecap="round" opacity="0.8"/>
+  <path d="M450 10C378 66 337 67 288 22C324 105 381 131 456 92" fill="#9B3328" opacity="0.66"/>
+  <path d="M438 70C372 122 319 104 276 44" stroke="#256665" stroke-width="14" stroke-linecap="round" opacity="0.75"/>
+
+  <path d="M0 274C72 220 116 242 160 284C212 211 284 210 345 278C383 232 420 225 430 234V468H0V274Z" fill="#2B625F" opacity="0.38"/>
+  <path d="M0 330C65 280 116 302 154 338C207 282 269 278 330 342C370 308 405 298 430 310V493H0V330Z" fill="#8E6B4B" opacity="0.42"/>
+  <path d="M15 344C60 328 104 330 140 350M278 350C322 330 371 326 418 345" stroke="#E8C378" stroke-width="2" opacity="0.45"/>
+
+  <circle cx="215" cy="154" r="74" fill="url(#halo)"/>
+  <path d="M215 78C242 112 266 128 276 166C255 154 239 176 215 214C191 176 175 154 154 166C164 128 188 112 215 78Z" fill="#2C6E68" opacity="0.34" stroke="#C77B3A" stroke-width="3"/>
+  <circle cx="215" cy="152" r="22" fill="#F5D08A" opacity="0.85"/>
+  <path d="M206 157c5 7 13 7 18 0M210 146c-2 5-4 9-7 13h24c-3-4-5-8-7-13" stroke="#7C4A23" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+  <text x="215" y="150" text-anchor="middle" font-size="58" font-weight="900" font-family="serif" fill="#3A2211" filter="url(#shadow)">敦煌神话</text>
+  <path d="M145 175h140l14 15-14 15H145l-14-15 14-15Z" fill="#7E4F2C" stroke="#D7A75F" stroke-width="2" opacity="0.88"/>
+  <text x="215" y="197" text-anchor="middle" font-size="18" font-weight="700" font-family="serif" fill="#F8E3AF">悟空传奇</text>
+
+  <g filter="url(#shadow)">
+    <ellipse cx="215" cy="376" rx="84" ry="27" fill="#FFF0C7" opacity="0.42"/>
+    <path d="M160 367C181 350 192 322 204 293C217 324 225 352 247 365C223 384 188 386 160 367Z" fill="#6B3A1F" opacity="0.45"/>
+    <path d="M210 236C237 258 249 295 243 331C237 368 207 385 176 372C146 359 146 320 165 292C178 271 193 255 210 236Z" fill="#B64A23"/>
+    <path d="M211 228C228 254 236 287 232 317C226 362 192 381 164 362C137 344 142 305 163 280C177 263 193 246 211 228Z" fill="#D06A2B"/>
+    <path d="M204 262C220 271 229 291 226 312C222 340 201 355 181 346C159 336 162 306 178 286C185 277 194 269 204 262Z" fill="#F0B056"/>
+    <path d="M132 390C192 374 252 354 304 321" stroke="#A46A25" stroke-width="18" stroke-linecap="round"/>
+    <path d="M128 392C191 374 250 354 306 319" stroke="#F1BC55" stroke-width="8" stroke-linecap="round"/>
+    <path d="M176 340c20 20 55 13 72-10" stroke="#35200F" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="189" cy="328" r="7" fill="#26140A"/>
+    <circle cx="225" cy="318" r="7" fill="#26140A"/>
+    <path d="M190 355c18 8 38 4 52-12" stroke="#26140A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M268 287c32 17 45 42 42 77" stroke="#C8492D" stroke-width="10" stroke-linecap="round"/>
+    <path d="M132 338c-30 25-36 53-23 83" stroke="#22645E" stroke-width="9" stroke-linecap="round"/>
+  </g>
+
+  <g opacity="0.82">
+    <path d="M26 640C90 604 143 625 205 660C273 614 350 611 428 642V760H26V640Z" fill="#173C3B" opacity="0.52"/>
+    <path d="M0 685C71 646 135 674 205 717C284 657 359 652 430 688V760H0V685Z" fill="#7A3325" opacity="0.6"/>
+  </g>
+
+  <rect y="612" width="430" height="148" fill="#21160F" opacity="0.38"/>
+</svg>

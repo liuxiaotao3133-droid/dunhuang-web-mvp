@@ -1,0 +1,359 @@
+{
+  "version": "1.0",
+  "project": "敦煌：万象归墟",
+  "target": "Web Demo V0.1",
+  "chapterId": "chapter_01",
+  "chapterName": "莫高窟",
+  "description": "第一章商店配置。用于固定路线商店节点与事件折扣商店，支持Build、回复、净化、复活道具购买。",
+  "currency": "foyuan",
+  "rules": {
+    "defaultShopItemCount": 5,
+    "itemSelection": "按商品池权重随机抽取；同一轮商店默认不重复商品ID。",
+    "purchasePolicy": "商品购买后售罄，不会在当前轮商店再次出现。",
+    "refreshEnabled": true,
+    "refreshCost": 50,
+    "refreshCostGrowth": "Web MVP固定50佛缘，不递增。",
+    "refreshLimitPerShop": 3,
+    "discountShopMultiplier": 0.8,
+    "discountShopRefreshCost": 40,
+    "leavePolicy": "离开商店后本节点结束，回到地图推进。",
+    "potionUseTiming": "购买回复药剂后立即对全队生效。",
+    "cleanseUseTiming": "购买净化卷轴后立即清除全队Debuff。",
+    "reviveUseTiming": "购买凤凰羽后若有死亡英雄立即复活1名；若无人死亡，则作为本局持有道具，在下一名英雄死亡时自动消耗。",
+    "buildPurchaseTiming": "购买Build后立即加入当前局Build列表并生效。"
+  },
+  "shopProfiles": {
+    "chapter_01_default_shop": {
+      "name": "莫高窟商店",
+      "itemCount": 5,
+      "priceMultiplier": 1.0,
+      "poolIds": [
+        "pool_common_build",
+        "pool_rare_build",
+        "pool_epic_build",
+        "pool_consumable"
+      ],
+      "guaranteeRules": [
+        {
+          "type": "at_least_one",
+          "poolId": "pool_common_build"
+        },
+        {
+          "type": "at_least_one",
+          "poolId": "pool_consumable"
+        }
+      ]
+    },
+    "event_discount_shop": {
+      "name": "流沙商旅折扣店",
+      "itemCount": 5,
+      "priceMultiplier": 0.8,
+      "poolIds": [
+        "pool_common_build",
+        "pool_rare_build",
+        "pool_consumable"
+      ],
+      "guaranteeRules": [
+        {
+          "type": "at_least_one",
+          "poolId": "pool_consumable"
+        }
+      ]
+    }
+  },
+  "itemPools": [
+    {
+      "poolId": "pool_common_build",
+      "name": "普通Build池",
+      "entries": [
+        {
+          "itemId": "shop_build_common_random",
+          "weight": 100
+        },
+        {
+          "itemId": "shop_build_common_001",
+          "weight": 40
+        },
+        {
+          "itemId": "shop_build_common_002",
+          "weight": 40
+        },
+        {
+          "itemId": "shop_build_common_003",
+          "weight": 40
+        },
+        {
+          "itemId": "shop_build_common_004",
+          "weight": 40
+        },
+        {
+          "itemId": "shop_build_common_005",
+          "weight": 40
+        },
+        {
+          "itemId": "shop_build_common_006",
+          "weight": 40
+        }
+      ]
+    },
+    {
+      "poolId": "pool_rare_build",
+      "name": "稀有Build池",
+      "entries": [
+        {
+          "itemId": "shop_build_rare_random",
+          "weight": 70
+        },
+        {
+          "itemId": "shop_build_rare_001",
+          "weight": 25
+        },
+        {
+          "itemId": "shop_build_rare_002",
+          "weight": 25
+        },
+        {
+          "itemId": "shop_build_rare_003",
+          "weight": 25
+        },
+        {
+          "itemId": "shop_build_rare_004",
+          "weight": 25
+        },
+        {
+          "itemId": "shop_build_rare_005",
+          "weight": 25
+        }
+      ]
+    },
+    {
+      "poolId": "pool_epic_build",
+      "name": "史诗Build池",
+      "entries": [
+        {
+          "itemId": "shop_build_epic_random",
+          "weight": 25
+        },
+        {
+          "itemId": "shop_build_epic_001",
+          "weight": 8
+        },
+        {
+          "itemId": "shop_build_epic_002",
+          "weight": 8
+        },
+        {
+          "itemId": "shop_build_epic_003",
+          "weight": 8
+        }
+      ]
+    },
+    {
+      "poolId": "pool_consumable",
+      "name": "消耗品池",
+      "entries": [
+        {
+          "itemId": "shop_potion_heal_30",
+          "weight": 80
+        },
+        {
+          "itemId": "shop_scroll_cleanse",
+          "weight": 50
+        },
+        {
+          "itemId": "shop_phoenix_feather",
+          "weight": 20
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "itemId": "shop_build_common_random",
+      "name": "随机普通Build",
+      "type": "build_random",
+      "rarity": "common",
+      "price": 100,
+      "result": {
+        "rarityPool": [
+          "common"
+        ],
+        "count": 1
+      },
+      "description": "购买后随机获得1个普通Build。"
+    },
+    {
+      "itemId": "shop_build_rare_random",
+      "name": "随机稀有Build",
+      "type": "build_random",
+      "rarity": "rare",
+      "price": 200,
+      "result": {
+        "rarityPool": [
+          "rare"
+        ],
+        "count": 1
+      },
+      "description": "购买后随机获得1个稀有Build。"
+    },
+    {
+      "itemId": "shop_build_epic_random",
+      "name": "随机史诗Build",
+      "type": "build_random",
+      "rarity": "epic",
+      "price": 400,
+      "result": {
+        "rarityPool": [
+          "epic"
+        ],
+        "count": 1
+      },
+      "description": "购买后随机获得1个史诗Build。"
+    },
+    {
+      "itemId": "shop_build_common_001",
+      "name": "业火余烬",
+      "type": "build",
+      "buildId": "build_common_001",
+      "price": 100,
+      "description": "消除火棋时，本次火元素攻击伤害提高。"
+    },
+    {
+      "itemId": "shop_build_common_002",
+      "name": "清泉回响",
+      "type": "build",
+      "buildId": "build_common_002",
+      "price": 100,
+      "description": "消除水棋时，对当前目标额外造成Break伤害。"
+    },
+    {
+      "itemId": "shop_build_common_003",
+      "name": "月桂新芽",
+      "type": "build",
+      "buildId": "build_common_003",
+      "price": 100,
+      "description": "消除木棋时，全队回复生命。"
+    },
+    {
+      "itemId": "shop_build_common_004",
+      "name": "金砂护体",
+      "type": "build",
+      "buildId": "build_common_004",
+      "price": 100,
+      "description": "战斗开始时提升全队防御。"
+    },
+    {
+      "itemId": "shop_build_common_005",
+      "name": "幽影蚀骨",
+      "type": "build",
+      "buildId": "build_common_005",
+      "price": 100,
+      "description": "消除业棋时降低当前目标防御。"
+    },
+    {
+      "itemId": "shop_build_common_006",
+      "name": "连珠小成",
+      "type": "build",
+      "buildId": "build_common_006",
+      "price": 100,
+      "description": "连锁达到2次时全体英雄额外回能。"
+    },
+    {
+      "itemId": "shop_build_rare_001",
+      "name": "斗战余威",
+      "type": "build",
+      "buildId": "build_rare_001",
+      "price": 200,
+      "description": "孙悟空追击伤害提高。"
+    },
+    {
+      "itemId": "shop_build_rare_002",
+      "name": "天眼破妄",
+      "type": "build",
+      "buildId": "build_rare_002",
+      "price": 200,
+      "description": "杨戬施加Break易伤时效果增强。"
+    },
+    {
+      "itemId": "shop_build_rare_003",
+      "name": "莲火不熄",
+      "type": "build",
+      "buildId": "build_rare_003",
+      "price": 200,
+      "description": "哪吒施加的灼烧伤害提高。"
+    },
+    {
+      "itemId": "shop_build_rare_004",
+      "name": "月华流转",
+      "type": "build",
+      "buildId": "build_rare_004",
+      "price": 200,
+      "description": "嫦娥施加的护盾值提高。"
+    },
+    {
+      "itemId": "shop_build_rare_005",
+      "name": "判官朱印",
+      "type": "build",
+      "buildId": "build_rare_005",
+      "price": 200,
+      "description": "阎王生命上限压制效果增强。"
+    },
+    {
+      "itemId": "shop_build_epic_001",
+      "name": "五色归元",
+      "type": "build",
+      "buildId": "build_epic_001",
+      "price": 400,
+      "description": "五消时对应元素英雄额外回能。"
+    },
+    {
+      "itemId": "shop_build_epic_002",
+      "name": "梵音连锁",
+      "type": "build",
+      "buildId": "build_epic_002",
+      "price": 400,
+      "description": "高连锁时提高本次总伤害。"
+    },
+    {
+      "itemId": "shop_build_epic_003",
+      "name": "佛窟回生",
+      "type": "build",
+      "buildId": "build_epic_003",
+      "price": 400,
+      "description": "每场战斗首次致命伤免死回血。"
+    },
+    {
+      "itemId": "shop_potion_heal_30",
+      "name": "回复药剂",
+      "type": "consumable",
+      "price": 80,
+      "result": {
+        "type": "heal_team_pct_max_hp",
+        "value": 0.3
+      },
+      "description": "购买后立即恢复全队30%最大生命。"
+    },
+    {
+      "itemId": "shop_scroll_cleanse",
+      "name": "净化卷轴",
+      "type": "consumable",
+      "price": 100,
+      "result": {
+        "type": "cleanse_team_debuff",
+        "target": "team"
+      },
+      "description": "购买后立即清除全队全部Debuff。"
+    },
+    {
+      "itemId": "shop_phoenix_feather",
+      "name": "凤凰羽",
+      "type": "consumable_or_hold",
+      "price": 300,
+      "result": {
+        "type": "revive_one_hero",
+        "hpPct": 0.5
+      },
+      "description": "复活1名死亡英雄并恢复50%生命；若当前无人死亡，则作为本局持有道具自动触发。"
+    }
+  ]
+}

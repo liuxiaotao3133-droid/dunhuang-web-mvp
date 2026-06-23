@@ -1,0 +1,335 @@
+{
+  "version": "1.0",
+  "project": "敦煌：万象归墟",
+  "scope": "Web MVP V0.1 / Chapter01",
+  "energyMax": 100,
+  "teamRule": {
+    "battleTeamSize": 5,
+    "allHeroesOnField": true,
+    "releaseMode": [
+      "manual",
+      "auto"
+    ],
+    "activeSkillCountPerHero": 1,
+    "passiveSkillCountPerHero": 1
+  },
+  "heroes": [
+    {
+      "id": "hero_sunwukong",
+      "name": "孙悟空",
+      "element": "fire",
+      "role": [
+        "single_core_dps",
+        "chase",
+        "control"
+      ],
+      "stats": {
+        "hp": 720,
+        "atk": 76,
+        "def": 36,
+        "energyMax": 100
+      },
+      "activeSkillId": "skill_sunwukong_active_001",
+      "passiveSkillId": "skill_sunwukong_passive_001"
+    },
+    {
+      "id": "hero_yangjian",
+      "name": "杨戬",
+      "element": "water",
+      "role": [
+        "break_core",
+        "armor_down",
+        "sub_dps"
+      ],
+      "stats": {
+        "hp": 800,
+        "atk": 70,
+        "def": 38,
+        "energyMax": 100
+      },
+      "activeSkillId": "skill_yangjian_active_001",
+      "passiveSkillId": "skill_yangjian_passive_001"
+    },
+    {
+      "id": "hero_nezha",
+      "name": "哪吒",
+      "element": "fire",
+      "role": [
+        "aoe_dps",
+        "burn",
+        "lifesteal"
+      ],
+      "stats": {
+        "hp": 680,
+        "atk": 74,
+        "def": 32,
+        "energyMax": 100
+      },
+      "activeSkillId": "skill_nezha_active_001",
+      "passiveSkillId": "skill_nezha_passive_001"
+    },
+    {
+      "id": "hero_change",
+      "name": "嫦娥",
+      "element": "wood",
+      "role": [
+        "heal",
+        "shield",
+        "team_defense"
+      ],
+      "stats": {
+        "hp": 760,
+        "atk": 56,
+        "def": 40,
+        "energyMax": 100
+      },
+      "activeSkillId": "skill_change_active_001",
+      "passiveSkillId": "skill_change_passive_001"
+    },
+    {
+      "id": "hero_yanwang",
+      "name": "阎王",
+      "element": "karma",
+      "role": [
+        "tank",
+        "control",
+        "max_hp_down"
+      ],
+      "stats": {
+        "hp": 900,
+        "atk": 60,
+        "def": 48,
+        "energyMax": 100
+      },
+      "activeSkillId": "skill_yanwang_active_001",
+      "passiveSkillId": "skill_yanwang_passive_001",
+      "computedBattleStartStats": {
+        "hpAfterPassive": 1035,
+        "openingShield": 207
+      }
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill_sunwukong_active_001",
+      "heroId": "hero_sunwukong",
+      "name": "大闹天宫",
+      "type": "active",
+      "energyCost": 100,
+      "targetType": "all_enemies",
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "stun",
+          "duration": 1,
+          "target": "all_enemies"
+        },
+        {
+          "type": "random_chase",
+          "hitCount": 1,
+          "targetRule": "random_enemy_each_hit",
+          "damageMultiplier": 1.0,
+          "eachUnitMaxTriggered": 1,
+          "canBeEnhancedByBuild": true,
+          "instantKillChance": 0.001
+        }
+      ],
+      "description": "群体眩晕敌人1回合，并随机触发1次追击；追击可被Build强化，追击时有0.1%概率秒杀敌人。"
+    },
+    {
+      "id": "skill_sunwukong_passive_001",
+      "heroId": "hero_sunwukong",
+      "name": "斗战连击",
+      "type": "passive",
+      "trigger": "on_element_match_count_gt",
+      "triggerParams": {
+        "element": "fire",
+        "matchCount": 7,
+        "perTurnLimit": 1
+      },
+      "effects": [
+        {
+          "type": "self_atk_percent_stack",
+          "value": 0.02,
+          "maxValue": 0.2,
+          "duration": "current_battle"
+        }
+      ],
+      "description": "单回合累计消除火元素棋子超过7个时，孙悟空攻击力提升2%，每回合最多触发1次，最高20%。"
+    },
+    {
+      "id": "skill_yangjian_active_001",
+      "heroId": "hero_yangjian",
+      "name": "法天象地",
+      "type": "active",
+      "energyCost": 100,
+      "targetType": "single_enemy",
+      "effects": [
+        {
+          "type": "self_def_percent",
+          "value": 0.17,
+          "duration": 2
+        },
+        {
+          "type": "apply_status",
+          "statusId": "break_vulnerable",
+          "value": 0.5,
+          "duration": 2,
+          "target": "selected_enemy"
+        },
+        {
+          "type": "delayed_self_status",
+          "statusId": "weak",
+          "duration": 1,
+          "delayTurns": 2
+        }
+      ],
+      "description": "杨戬防御提升17%，并使目标受到Break伤害提升50%，持续2回合；效果结束后杨戬虚弱1回合，无法攻击。"
+    },
+    {
+      "id": "skill_yangjian_passive_001",
+      "heroId": "hero_yangjian",
+      "name": "啸天吞月",
+      "type": "passive",
+      "trigger": "on_attack",
+      "targetType": "current_target",
+      "effects": [
+        {
+          "type": "extra_damage",
+          "damageMultiplier": 1.2
+        },
+        {
+          "type": "apply_status",
+          "statusId": "armor_down_flat",
+          "value": 20,
+          "duration": 2,
+          "target": "current_target"
+        }
+      ],
+      "description": "杨戬攻击时，对当前目标额外造成杨戬攻击力120%的伤害，并使目标破甲值降低20，持续2回合。"
+    },
+    {
+      "id": "skill_nezha_active_001",
+      "heroId": "hero_nezha",
+      "name": "三头六臂",
+      "type": "active",
+      "energyCost": 100,
+      "targetType": "all_enemies",
+      "effects": [
+        {
+          "type": "damage",
+          "damageMultiplier": 0.8,
+          "target": "all_enemies"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "burn",
+          "duration": 2,
+          "target": "all_enemies",
+          "statusDamageRatio": 0.2
+        }
+      ],
+      "description": "对全体敌人造成哪吒攻击力80%的伤害，并附加灼烧2回合。"
+    },
+    {
+      "id": "skill_nezha_passive_001",
+      "heroId": "hero_nezha",
+      "name": "混天绫",
+      "type": "passive",
+      "trigger": "on_damage_dealt",
+      "effects": [
+        {
+          "type": "lifesteal",
+          "value": 0.05
+        }
+      ],
+      "description": "哪吒每次攻击后，按造成伤害的5%恢复自身生命。"
+    },
+    {
+      "id": "skill_change_active_001",
+      "heroId": "hero_change",
+      "name": "月桂回春",
+      "type": "active",
+      "energyCost": 100,
+      "targetType": "single_ally",
+      "effects": [
+        {
+          "type": "heal_by_target_max_hp",
+          "value": 0.1,
+          "target": "selected_ally"
+        },
+        {
+          "type": "shield_by_caster_max_hp",
+          "value": 0.2,
+          "target": "selected_ally",
+          "expireRule": "shield_value_zero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "regen",
+          "value": 0.05,
+          "duration": 2,
+          "target": "selected_ally"
+        }
+      ],
+      "description": "回复目标生命上限10%的血量，并附加嫦娥生命上限20%的护盾；目标获得每回合5%生命上限的持续回血，持续2回合。"
+    },
+    {
+      "id": "skill_change_passive_001",
+      "heroId": "hero_change",
+      "name": "月兔捣药",
+      "type": "passive",
+      "trigger": "battle_start",
+      "effects": [
+        {
+          "type": "team_def_percent",
+          "value": 0.08,
+          "duration": "current_battle"
+        }
+      ],
+      "description": "战斗开始后，所有队员防御提升8%。"
+    },
+    {
+      "id": "skill_yanwang_active_001",
+      "heroId": "hero_yanwang",
+      "name": "生死簿",
+      "type": "active",
+      "energyCost": 100,
+      "targetType": "random_enemies",
+      "targetCountRange": [
+        1,
+        2
+      ],
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "max_hp_down",
+          "value": 0.07,
+          "duration": 2,
+          "target": "random_enemies"
+        }
+      ],
+      "description": "随机选择1~2个敌方目标，使目标生命上限降低7%，持续2回合。"
+    },
+    {
+      "id": "skill_yanwang_passive_001",
+      "heroId": "hero_yanwang",
+      "name": "幽冥帝君",
+      "type": "passive",
+      "trigger": "battle_start",
+      "effects": [
+        {
+          "type": "self_max_hp_percent",
+          "value": 0.15,
+          "duration": "current_battle"
+        },
+        {
+          "type": "self_shield_by_self_max_hp",
+          "value": 0.2,
+          "duration": "until_zero"
+        }
+      ],
+      "description": "阎王生命值增加15%，并在开场获得20%生命护盾。"
+    }
+  ]
+}

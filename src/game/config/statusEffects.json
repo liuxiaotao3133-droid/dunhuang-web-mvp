@@ -1,0 +1,149 @@
+{
+  "version": "1.0",
+  "project": "敦煌：万象归墟",
+  "target": "Web Demo V0.1",
+  "description": "Web MVP 状态效果最终配置。已按推荐方案补齐虚弱、破甲、护盾、持续回血、生命上限降低、Break易伤、能量干扰等状态。",
+  "statusEffects": {
+    "burn": {
+      "id": "burn",
+      "name": "灼烧",
+      "category": "debuff",
+      "status": "confirmed",
+      "choice": "C",
+      "durationTurns": 2,
+      "tickTiming": "turn_end",
+      "stackRule": {
+        "status": "confirmed",
+        "choice": "B",
+        "type": "stack_layers_independent_damage",
+        "maxStack": 3,
+        "refreshDurationOnApply": true,
+        "description": "灼烧最多叠加3层，每层独立造成伤害；重复施加时刷新持续时间。"
+      },
+      "damageFormula": {
+        "type": "atk_plus_target_max_hp",
+        "casterAtkMultiplier": 0.15,
+        "targetMaxHpMultiplier": 0.01,
+        "formula": "floor(casterATK * 0.15 + targetMaxHP * 0.01)"
+      },
+      "description": "每回合结束时造成 floor(施加者ATK×15% + 目标最大生命×1%) 的灼烧伤害，默认持续2回合。"
+    },
+    "stun": {
+      "id": "stun",
+      "name": "眩晕",
+      "category": "control",
+      "status": "confirmed",
+      "choice": "A",
+      "durationTurns": 1,
+      "effect": {
+        "canAct": false,
+        "canCastSkill": false,
+        "canBeDamaged": true,
+        "canGainEnergy": true
+      },
+      "description": "眩晕期间完全不能行动，但仍可被攻击，并可按受击/伤害规则获得能量。"
+    },
+    "weakness": {
+      "id": "weakness",
+      "name": "虚弱",
+      "category": "debuff",
+      "status": "confirmed",
+      "choice": "recommended",
+      "durationTurns": 1,
+      "effect": {
+        "canNormalAttack": false,
+        "canCastDamageSkill": false,
+        "canReceiveBuff": true,
+        "canBeDamaged": true,
+        "canGainEnergy": true
+      },
+      "description": "虚弱期间无法进行普通攻击与伤害型技能释放，但可被治疗/加盾/获得能量；默认持续1回合。"
+    },
+    "armor_break": {
+      "id": "armor_break",
+      "name": "破甲",
+      "category": "debuff",
+      "status": "confirmed",
+      "choice": "recommended",
+      "stackRule": {
+        "type": "flat_defense_reduction",
+        "maxReductionRate": 0.6,
+        "refreshDurationOnApply": true
+      },
+      "durationTurns": 2,
+      "effect": {
+        "defReductionValue": 20
+      },
+      "description": "破甲默认降低目标DEF固定值；同类效果可叠加，但最终DEF降低不超过原始DEF的60%，重复施加刷新持续时间。"
+    },
+    "shield": {
+      "id": "shield",
+      "name": "护盾",
+      "category": "buff",
+      "status": "confirmed",
+      "choice": "recommended",
+      "priority": "damage_absorb_before_hp",
+      "stackRule": {
+        "type": "replace_if_stronger_else_add_remaining",
+        "maxShieldRateOfMaxHp": 0.5
+      },
+      "description": "护盾优先抵扣伤害；新护盾更强时替换，较弱时补充剩余护盾值；单体护盾总量最高不超过目标最大生命50%。"
+    },
+    "regen": {
+      "id": "regen",
+      "name": "持续回血",
+      "category": "buff",
+      "status": "confirmed",
+      "choice": "recommended",
+      "tickTiming": "turn_end",
+      "canCrit": false,
+      "affectedByHealBonus": true,
+      "description": "持续回血在回合结束结算，可受治疗增益影响，不暴击；默认按技能配置的目标最大生命比例回血。"
+    },
+    "max_hp_down": {
+      "id": "max_hp_down",
+      "name": "生命上限降低",
+      "category": "debuff",
+      "status": "confirmed",
+      "choice": "recommended",
+      "durationTurns": 2,
+      "stackRule": {
+        "type": "stack_additive",
+        "maxReductionRate": 0.3,
+        "refreshDurationOnApply": true
+      },
+      "description": "降低目标生命上限，默认持续2回合；可叠加但最多降低30%生命上限，效果结束后恢复上限，当前生命按比例回调但不致死。"
+    },
+    "break_vulnerable": {
+      "id": "break_vulnerable",
+      "name": "Break易伤",
+      "category": "debuff",
+      "status": "confirmed",
+      "choice": "recommended",
+      "durationTurns": 2,
+      "effect": {
+        "breakDamageTakenMultiplier": 1.5
+      },
+      "stackRule": {
+        "type": "strongest_only",
+        "refreshDurationOnApply": true
+      },
+      "description": "目标受到的Break伤害提升50%，持续2回合；同类效果取最高值，不叠乘。"
+    },
+    "energy_interference": {
+      "id": "energy_interference",
+      "name": "能量干扰",
+      "category": "debuff",
+      "status": "confirmed",
+      "choice": "recommended",
+      "effect": {
+        "targetCount": 2,
+        "currentEnergyReductionRate": 0.05,
+        "rounding": "floor",
+        "skipZeroEnergyTarget": true
+      },
+      "description": "随机降低2名当前能量大于0的英雄5%当前能量，向下取整；能量为0不会被选中。"
+    }
+  },
+  "pendingConfirm": []
+}

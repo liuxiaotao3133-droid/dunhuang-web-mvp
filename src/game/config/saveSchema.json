@@ -1,0 +1,138 @@
+{
+  "version": "1.0",
+  "schemaId": "SaveDataSchema_WebMVP",
+  "storage": {
+    "type": "localStorage",
+    "key": "dunhuang_wanxiang_guixu_web_mvp_save",
+    "autosave": true,
+    "autosaveTriggers": [
+      "run_start",
+      "node_complete",
+      "build_selected",
+      "shop_leave",
+      "event_resolved",
+      "campfire_resolved",
+      "battle_end",
+      "chapter_result"
+    ]
+  },
+  "rules": {
+    "allowResumeCurrentRunAfterRefresh": true,
+    "saveVersionMismatchPolicy": "reset_runtime_keep_meta",
+    "mvpResetPolicy": "允许玩家在大厅手动清除本地存档",
+    "battleMidTurnSave": false,
+    "battleSaveTiming": "进入战斗前保存；战斗结束后保存；战斗中刷新时回到本场战斗开始状态"
+  },
+  "initialSave": {
+    "meta": {
+      "saveVersion": "1.0",
+      "createdAt": null,
+      "updatedAt": null,
+      "lastScene": "lobby"
+    },
+    "player": {
+      "playerLevel": 1,
+      "clearedChapters": [],
+      "unlockedChapters": ["chapter_01"],
+      "currencies": {
+        "foyuan": 0,
+        "scroll": 0,
+        "diamond": 0
+      },
+      "unlockedHeroes": [
+        "hero_sun_wukong",
+        "hero_yang_jian",
+        "hero_nezha",
+        "hero_change",
+        "hero_yanwang"
+      ],
+      "unlockedBuilds": [],
+      "tutorial": {
+        "completed": false,
+        "completedSteps": []
+      }
+    },
+    "settings": {
+      "autoSkill": false,
+      "bgmEnabled": true,
+      "sfxEnabled": true,
+      "lastSelectedTargetMode": "leftmost_alive"
+    },
+    "currentRun": null
+  },
+  "currentRunSchema": {
+    "runId": "string",
+    "chapterId": "chapter_01",
+    "seed": "number",
+    "status": "active | completed | failed | abandoned",
+    "startedAt": "ISO datetime string",
+    "updatedAt": "ISO datetime string",
+    "currentNodeId": "string",
+    "completedNodeIds": ["string"],
+    "availableNodeIds": ["string"],
+    "route": [
+      {
+        "nodeId": "node_01_battle",
+        "type": "battle | elite | event | shop | campfire | boss",
+        "state": "locked | available | completed"
+      }
+    ],
+    "team": [
+      {
+        "heroId": "hero_sun_wukong",
+        "hp": 10000,
+        "maxHp": 10000,
+        "energy": 0,
+        "alive": true,
+        "shield": 0,
+        "buffs": [],
+        "debuffs": [],
+        "tempStats": {
+          "atkBonusRate": 0,
+          "defBonusRate": 0,
+          "maxHpBonusRate": 0
+        }
+      }
+    ],
+    "inventory": {
+      "foyuan": 0,
+      "scroll": 0,
+      "builds": [],
+      "items": []
+    },
+    "buildState": {
+      "ownedBuildIds": [],
+      "stackMap": {},
+      "disabledBuildIds": [],
+      "lastRewardChoices": []
+    },
+    "eventState": {
+      "resolvedEventIds": [],
+      "triggeredHiddenElite": false,
+      "discountShopAvailable": false
+    },
+    "shopState": {
+      "visitedShopNodeIds": [],
+      "refreshCountByShopNodeId": {},
+      "soldOutItemIdsByShopNodeId": {}
+    },
+    "bossState": {
+      "bossId": "boss_yehuo_mofo",
+      "randomSubMechanicId": null,
+      "subMechanicLockedAtBattleStart": true,
+      "mainMechanic": "fo_nu_xu_li"
+    },
+    "battleCheckpoint": {
+      "enabled": true,
+      "nodeId": null,
+      "teamSnapshotBeforeBattle": null,
+      "inventorySnapshotBeforeBattle": null
+    }
+  },
+  "fieldDescriptions": {
+    "foyuan": "局内货币，用于商店购买，章节结束默认不带出",
+    "scroll": "敦煌残卷，局外货币，Boss结算后写入player.currencies.scroll",
+    "currentRun": "当前一局Roguelike进度；无进行中局时为null",
+    "battleCheckpoint": "MVP用于避免战斗中刷新导致状态半截保存"
+  }
+}

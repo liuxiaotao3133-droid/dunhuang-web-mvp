@@ -1,0 +1,513 @@
+{
+  "version": "1.0",
+  "project": "敦煌：万象归墟",
+  "target": "Web Demo V0.1",
+  "chapterId": "chapter_01",
+  "chapterName": "莫高窟",
+  "description": "第一章事件池配置。共15个事件，每个事件提供1~2个选项，覆盖奖励、代价、商店、恢复、隐藏精英、Build获取等Roguelike风险收益决策。",
+  "rules": {
+    "eventCount": 15,
+    "eventNodeCountInFixedRoute": 2,
+    "selectionRule": "固定路线中的事件节点从本事件池随机抽取；同一局默认不重复出现同一事件。",
+    "hiddenEliteTrigger": "特定高风险事件选项可触发隐藏精英魔佛残像。",
+    "rewardBuildChoiceCount": 3,
+    "defaultCurrency": "foyuan",
+    "metaCurrency": "scroll"
+  },
+  "events": [
+    {
+      "eventId": "event_001",
+      "title": "神秘壁画",
+      "type": "reward_choice",
+      "weight": 100,
+      "description": "残破壁画中浮现出古老神明的影子，似乎仍残留着可被继承的力量。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "临摹壁画",
+          "result": {
+            "type": "gain_random_build",
+            "rarityPool": [
+              "common",
+              "rare"
+            ],
+            "count": 1
+          },
+          "description": "获得1个随机Build。"
+        },
+        {
+          "optionId": "B",
+          "text": "拓印残卷",
+          "result": {
+            "type": "gain_currency",
+            "currency": "scroll",
+            "amount": 50
+          },
+          "description": "获得50敦煌残卷。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_002",
+      "title": "流沙商旅",
+      "type": "shop_or_risk",
+      "weight": 100,
+      "description": "一支迷失在流沙中的商旅向你兜售来历不明的遗物。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "查看商品",
+          "result": {
+            "type": "open_shop",
+            "shopProfile": "event_discount_shop"
+          },
+          "description": "打开事件商店。"
+        },
+        {
+          "optionId": "B",
+          "text": "夺回被污染的货物",
+          "result": {
+            "type": "start_battle",
+            "battleProfile": "event_normal_battle",
+            "bonusReward": {
+              "type": "gain_currency",
+              "currency": "foyuan",
+              "amount": 80
+            }
+          },
+          "description": "进入一场普通战斗，胜利后额外获得80佛缘。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_003",
+      "title": "破损经卷",
+      "type": "risk_reward",
+      "weight": 100,
+      "description": "经卷被业火焚蚀，只剩半卷仍在发光。强行参悟或许会伤及神魂。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "谨慎参悟",
+          "result": {
+            "type": "gain_random_build",
+            "rarityPool": [
+              "common"
+            ],
+            "count": 1
+          },
+          "description": "获得1个随机普通Build。"
+        },
+        {
+          "optionId": "B",
+          "text": "强行参悟",
+          "cost": {
+            "type": "team_hp_percent",
+            "value": 0.1
+          },
+          "result": {
+            "type": "gain_random_build",
+            "rarityPool": [
+              "rare"
+            ],
+            "count": 1
+          },
+          "description": "全队失去10%当前生命，获得1个随机稀有Build。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_004",
+      "title": "佛像祈福",
+      "type": "recovery",
+      "weight": 90,
+      "description": "尚未完全崩坏的佛像洒下柔和金光。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "虔诚祈福",
+          "result": {
+            "type": "heal_team",
+            "healRate": 0.5,
+            "base": "max_hp"
+          },
+          "description": "全队恢复最大生命50%。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_005",
+      "title": "业火祭坛",
+      "type": "high_risk_reward",
+      "weight": 80,
+      "description": "祭坛中央燃烧着不灭业火，献上生命可换取强大力量。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "远离祭坛",
+          "result": {
+            "type": "gain_currency",
+            "currency": "foyuan",
+            "amount": 50
+          },
+          "description": "获得50佛缘。"
+        },
+        {
+          "optionId": "B",
+          "text": "献祭生命",
+          "cost": {
+            "type": "team_hp_percent",
+            "value": 0.2
+          },
+          "result": {
+            "type": "gain_random_build",
+            "rarityPool": [
+              "epic"
+            ],
+            "count": 1
+          },
+          "description": "全队失去20%当前生命，获得1个随机史诗Build。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_006",
+      "title": "封印洞窟",
+      "type": "hidden_elite_trigger",
+      "weight": 70,
+      "description": "洞窟深处传来魔佛残响，封印似乎已经松动。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "加固封印",
+          "result": {
+            "type": "gain_random_build",
+            "rarityPool": [
+              "common",
+              "rare"
+            ],
+            "count": 1
+          },
+          "description": "获得1个随机Build。"
+        },
+        {
+          "optionId": "B",
+          "text": "深入洞窟",
+          "result": {
+            "type": "start_hidden_elite",
+            "battleId": "hidden_elite_01",
+            "enemyId": "elite_mofo_afterimage",
+            "winReward": {
+              "type": "build_choice",
+              "choiceCount": 3,
+              "rarityPool": [
+                "rare",
+                "epic"
+              ]
+            }
+          },
+          "description": "挑战隐藏精英魔佛残像，胜利后获得稀有/史诗Build三选一。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_007",
+      "title": "神秘飞天",
+      "type": "random_bless_or_curse",
+      "weight": 85,
+      "description": "一位神秘飞天自壁画中现身，歌声中既有祝福也有蛊惑。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "聆听歌声",
+          "result": {
+            "type": "random_result",
+            "results": [
+              {
+                "weight": 60,
+                "effect": {
+                  "type": "gain_buff",
+                  "buffId": "event_blessing_atk",
+                  "value": 0.08,
+                  "duration": "current_run"
+                }
+              },
+              {
+                "weight": 40,
+                "effect": {
+                  "type": "gain_debuff",
+                  "debuffId": "event_curse_energy",
+                  "value": 0.05,
+                  "duration": 2
+                }
+              }
+            ]
+          },
+          "description": "随机获得祝福或诅咒。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_008",
+      "title": "残破佛手",
+      "type": "choice_buff",
+      "weight": 90,
+      "description": "一只巨大的残破佛手挡住去路，掌心残留着金色符文。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "汲取符文",
+          "result": {
+            "type": "gain_team_stat",
+            "stat": "def",
+            "value": 0.05,
+            "duration": "current_run"
+          },
+          "description": "全队防御提升5%，当前局有效。"
+        },
+        {
+          "optionId": "B",
+          "text": "击碎佛手",
+          "result": {
+            "type": "gain_currency",
+            "currency": "foyuan",
+            "amount": 100
+          },
+          "description": "获得100佛缘。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_009",
+      "title": "月泉倒影",
+      "type": "recovery_or_upgrade",
+      "weight": 90,
+      "description": "洞窟深处出现一汪清泉，倒映出队伍中每位神明的身影。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "饮下泉水",
+          "result": {
+            "type": "heal_team",
+            "healRate": 0.3,
+            "base": "max_hp"
+          },
+          "description": "全队恢复最大生命30%。"
+        },
+        {
+          "optionId": "B",
+          "text": "凝视倒影",
+          "result": {
+            "type": "gain_team_stat",
+            "stat": "max_hp",
+            "value": 0.05,
+            "duration": "current_run"
+          },
+          "description": "全队生命上限提升5%，当前局有效。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_010",
+      "title": "判官残印",
+      "type": "hero_specific",
+      "weight": 75,
+      "description": "一枚残缺的判官印悬浮在空中，与阎王的幽冥气息共鸣。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "交给阎王",
+          "result": {
+            "type": "gain_hero_stat",
+            "heroId": "hero_yanwang",
+            "stat": "max_hp",
+            "value": 0.08,
+            "duration": "current_run"
+          },
+          "description": "阎王生命上限提升8%，当前局有效。"
+        },
+        {
+          "optionId": "B",
+          "text": "熔为佛缘",
+          "result": {
+            "type": "gain_currency",
+            "currency": "foyuan",
+            "amount": 120
+          },
+          "description": "获得120佛缘。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_011",
+      "title": "莲火残灯",
+      "type": "hero_specific",
+      "weight": 75,
+      "description": "一盏即将熄灭的莲火灯仍在燃烧，火光与哪吒的气息呼应。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "点燃莲火",
+          "result": {
+            "type": "gain_hero_stat",
+            "heroId": "hero_nezha",
+            "stat": "atk",
+            "value": 0.08,
+            "duration": "current_run"
+          },
+          "description": "哪吒攻击提升8%，当前局有效。"
+        },
+        {
+          "optionId": "B",
+          "text": "取走灯芯",
+          "result": {
+            "type": "gain_random_build",
+            "rarityPool": [
+              "common",
+              "rare"
+            ],
+            "tagFilter": [
+              "burn",
+              "fire"
+            ],
+            "count": 1
+          },
+          "description": "获得1个火系/灼烧相关随机Build。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_012",
+      "title": "天眼石刻",
+      "type": "hero_specific",
+      "weight": 75,
+      "description": "石壁上刻着一枚天眼纹样，似乎能看穿敌人的弱点。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "让杨戬参悟",
+          "result": {
+            "type": "gain_hero_stat",
+            "heroId": "hero_yangjian",
+            "stat": "break_damage",
+            "value": 0.1,
+            "duration": "current_run"
+          },
+          "description": "杨戬造成的Break伤害提升10%，当前局有效。"
+        },
+        {
+          "optionId": "B",
+          "text": "拓印石刻",
+          "result": {
+            "type": "gain_currency",
+            "currency": "scroll",
+            "amount": 40
+          },
+          "description": "获得40敦煌残卷。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_013",
+      "title": "斗战残影",
+      "type": "hero_specific",
+      "weight": 75,
+      "description": "洞窟中闪过斗战残影，似乎在模仿孙悟空的身法。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "追上残影",
+          "result": {
+            "type": "gain_hero_stat",
+            "heroId": "hero_wukong",
+            "stat": "atk",
+            "value": 0.06,
+            "duration": "current_run"
+          },
+          "description": "孙悟空攻击提升6%，当前局有效。"
+        },
+        {
+          "optionId": "B",
+          "text": "学习步法",
+          "result": {
+            "type": "gain_buff",
+            "buffId": "event_followup_luck",
+            "value": 0.01,
+            "duration": "current_run"
+          },
+          "description": "当前局追击相关效果触发率小幅提升。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_014",
+      "title": "月桂枝影",
+      "type": "hero_specific",
+      "weight": 75,
+      "description": "一截月桂枝从壁画边缘垂落，散发着清冷的月华。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "交给嫦娥",
+          "result": {
+            "type": "gain_hero_stat",
+            "heroId": "hero_change",
+            "stat": "healing_done",
+            "value": 0.08,
+            "duration": "current_run"
+          },
+          "description": "嫦娥治疗效果提升8%，当前局有效。"
+        },
+        {
+          "optionId": "B",
+          "text": "编成护符",
+          "result": {
+            "type": "gain_team_shield",
+            "shieldRate": 0.08,
+            "base": "each_hero_max_hp",
+            "duration": 2
+          },
+          "description": "全队获得各自最大生命8%的护盾，持续2回合。"
+        }
+      ]
+    },
+    {
+      "eventId": "event_015",
+      "title": "万象裂隙",
+      "type": "final_risk",
+      "weight": 50,
+      "description": "空间中出现一道通往归墟的裂隙，强行触碰可能改变本局命运。",
+      "options": [
+        {
+          "optionId": "A",
+          "text": "稳定裂隙",
+          "result": {
+            "type": "gain_currency",
+            "currency": "foyuan",
+            "amount": 150
+          },
+          "description": "获得150佛缘。"
+        },
+        {
+          "optionId": "B",
+          "text": "触碰裂隙",
+          "cost": {
+            "type": "team_hp_percent",
+            "value": 0.15
+          },
+          "result": {
+            "type": "build_choice",
+            "choiceCount": 3,
+            "rarityPool": [
+              "rare",
+              "epic",
+              "legendary"
+            ],
+            "legendaryWeightBonus": 0.05
+          },
+          "description": "全队失去15%当前生命，获得一次高品质Build三选一，传奇权重小幅提升。"
+        }
+      ]
+    }
+  ]
+}

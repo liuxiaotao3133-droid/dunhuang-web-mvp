@@ -1,0 +1,252 @@
+{
+  "generatedAt": "2026-06-19T08:08:46.401Z",
+  "designBase": "430x760 portrait",
+  "style": "敦煌壁画 / 石刻金边 / 卷轴材质",
+  "assets": [
+    {
+      "category": "按钮",
+      "file": "ui_btn_primary_normal.svg",
+      "note": "主按钮 normal"
+    },
+    {
+      "category": "按钮",
+      "file": "ui_btn_primary_pressed.svg",
+      "note": "主按钮 pressed"
+    },
+    {
+      "category": "按钮",
+      "file": "ui_btn_primary_disabled.svg",
+      "note": "主按钮 disabled"
+    },
+    {
+      "category": "按钮",
+      "file": "ui_btn_secondary_normal.svg",
+      "note": "次级按钮"
+    },
+    {
+      "category": "面板",
+      "file": "ui_panel_large.svg",
+      "note": "通用大面板"
+    },
+    {
+      "category": "面板",
+      "file": "ui_popup_small.svg",
+      "note": "通用弹窗"
+    },
+    {
+      "category": "面板",
+      "file": "ui_title_bar.svg",
+      "note": "标题条"
+    },
+    {
+      "category": "卡片",
+      "file": "ui_card_build_common.svg",
+      "note": "普通 Build 卡"
+    },
+    {
+      "category": "卡片",
+      "file": "ui_card_build_rare.svg",
+      "note": "稀有 Build 卡"
+    },
+    {
+      "category": "卡片",
+      "file": "ui_card_build_epic.svg",
+      "note": "史诗 Build 卡"
+    },
+    {
+      "category": "卡片",
+      "file": "ui_card_build_legend.svg",
+      "note": "传奇 Build 卡"
+    },
+    {
+      "category": "卡片",
+      "file": "ui_card_shop.svg",
+      "note": "商店商品卡"
+    },
+    {
+      "category": "战斗",
+      "file": "ui_bar_hp.svg",
+      "note": "HP 条"
+    },
+    {
+      "category": "战斗",
+      "file": "ui_bar_break.svg",
+      "note": "Break 条"
+    },
+    {
+      "category": "战斗",
+      "file": "ui_bar_energy.svg",
+      "note": "能量条"
+    },
+    {
+      "category": "战斗",
+      "file": "ui_avatar_frame_hero.svg",
+      "note": "英雄头像框"
+    },
+    {
+      "category": "战斗",
+      "file": "ui_skill_button.svg",
+      "note": "技能按钮"
+    },
+    {
+      "category": "战斗",
+      "file": "ui_skill_button_disabled.svg",
+      "note": "技能按钮 disabled"
+    },
+    {
+      "category": "棋盘",
+      "file": "ui_board_7x7_bg.svg",
+      "note": "7x7 棋盘底"
+    },
+    {
+      "category": "棋子",
+      "file": "ui_tile_fire.svg",
+      "note": "fire 普通棋子"
+    },
+    {
+      "category": "棋子",
+      "file": "ui_tile_water.svg",
+      "note": "water 普通棋子"
+    },
+    {
+      "category": "棋子",
+      "file": "ui_tile_wood.svg",
+      "note": "wood 普通棋子"
+    },
+    {
+      "category": "棋子",
+      "file": "ui_tile_metal.svg",
+      "note": "metal 普通棋子"
+    },
+    {
+      "category": "棋子",
+      "file": "ui_tile_karma.svg",
+      "note": "karma 普通棋子"
+    },
+    {
+      "category": "地图",
+      "file": "ui_map_node_battle.svg",
+      "note": "battle 节点"
+    },
+    {
+      "category": "地图",
+      "file": "ui_map_node_elite.svg",
+      "note": "elite 节点"
+    },
+    {
+      "category": "地图",
+      "file": "ui_map_node_shop.svg",
+      "note": "shop 节点"
+    },
+    {
+      "category": "地图",
+      "file": "ui_map_node_event.svg",
+      "note": "event 节点"
+    },
+    {
+      "category": "地图",
+      "file": "ui_map_node_campfire.svg",
+      "note": "campfire 节点"
+    },
+    {
+      "category": "地图",
+      "file": "ui_map_node_boss.svg",
+      "note": "boss 节点"
+    },
+    {
+      "category": "大厅",
+      "file": "ui_lobby_bg.svg",
+      "note": "大厅石窟壁画背景"
+    },
+    {
+      "category": "大厅",
+      "file": "ui_lobby_nav_hero.svg",
+      "note": "英雄入口"
+    },
+    {
+      "category": "大厅",
+      "file": "ui_lobby_nav_map.svg",
+      "note": "地图入口"
+    },
+    {
+      "category": "大厅",
+      "file": "ui_lobby_nav_shop.svg",
+      "note": "商店入口"
+    },
+    {
+      "category": "页面包装",
+      "file": "ui_scene_shop_bg.svg",
+      "note": "商店页面背景"
+    },
+    {
+      "category": "页面包装",
+      "file": "ui_scene_event_bg.svg",
+      "note": "事件页面背景"
+    },
+    {
+      "category": "页面包装",
+      "file": "ui_scene_campfire_bg.svg",
+      "note": "篝火页面背景"
+    },
+    {
+      "category": "页面包装",
+      "file": "ui_scene_hero_bg.svg",
+      "note": "英雄详情页面背景"
+    },
+    {
+      "category": "页面包装",
+      "file": "ui_scene_login_bg.svg",
+      "note": "登录启动页背景"
+    },
+    {
+      "category": "页面包装",
+      "file": "ui_scene_map_bg.svg",
+      "note": "地图页面背景"
+    },
+    {
+      "category": "页面包装",
+      "file": "ui_scene_result_bg.svg",
+      "note": "结算页面背景"
+    },
+    {
+      "category": "页面包装",
+      "file": "ui_scene_battle_bg.svg",
+      "note": "战斗页面背景"
+    },
+    {
+      "category": "英雄",
+      "file": "ui_hero_frame_fire.svg",
+      "note": "fire 英雄详情框"
+    },
+    {
+      "category": "英雄",
+      "file": "ui_hero_frame_water.svg",
+      "note": "water 英雄详情框"
+    },
+    {
+      "category": "英雄",
+      "file": "ui_hero_frame_wood.svg",
+      "note": "wood 英雄详情框"
+    },
+    {
+      "category": "英雄",
+      "file": "ui_hero_frame_metal.svg",
+      "note": "metal 英雄详情框"
+    },
+    {
+      "category": "英雄",
+      "file": "ui_hero_frame_karma.svg",
+      "note": "karma 英雄详情框"
+    },
+    {
+      "category": "结算",
+      "file": "ui_victory_title.svg",
+      "note": "胜利标题底"
+    },
+    {
+      "category": "结算",
+      "file": "ui_defeat_title.svg",
+      "note": "失败标题底"
+    }
+  ]
+}

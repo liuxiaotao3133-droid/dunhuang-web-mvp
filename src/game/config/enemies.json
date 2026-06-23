@@ -1,0 +1,483 @@
+{
+  "version": "1.0",
+  "project": "敦煌：万象归墟",
+  "target": "Web Demo V0.1",
+  "chapterId": "chapter_01",
+  "chapterName": "莫高窟",
+  "description": "第一章战斗节点敌人组合配置。普通战斗5场，难度曲线平滑递增；Elite01流沙巨像，Elite02壁画妖姬；隐藏精英魔佛残像由高风险事件触发；Boss业火魔佛、随机副机制、Break打断与通关奖励均已确认。",
+  "route": [
+    "battle_01",
+    "battle_02",
+    "event_01",
+    "battle_03",
+    "elite_01",
+    "shop_01",
+    "battle_04",
+    "event_02",
+    "battle_05",
+    "elite_02",
+    "campfire_01",
+    "boss_01"
+  ],
+  "rules": {
+    "normalBattleCount": 5,
+    "normalDifficultyCurve": "smooth_increase",
+    "enemyCountRange": [
+      1,
+      3
+    ],
+    "targeting": "默认攻击当前选中敌人；未选中时攻击最左侧存活敌人",
+    "baseCountdownRule": {
+      "status": "confirmed",
+      "choice": "B",
+      "type": "differentiated",
+      "description": "差异型行动间隔：普通怪2~4回合按类型不同，精英3回合，Boss主技能4回合。"
+    },
+    "status": "confirmed"
+  },
+  "enemyBaseStats": {
+    "enemy_quicksand_demon": {
+      "name": "流沙妖",
+      "type": "normal",
+      "hp": 550,
+      "atk": 75,
+      "def": 8,
+      "baseCountdown": 2,
+      "skills": [
+        {
+          "skillId": "skill_quicksand_slow",
+          "name": "流沙缠足",
+          "type": "debuff",
+          "target": "single_random_hero",
+          "effect": "delay_action",
+          "value": 1,
+          "duration": 1,
+          "description": "对随机1名英雄造成行动干扰，使其下次技能自动释放延后1回合。"
+        }
+      ]
+    },
+    "enemy_mural_wraith": {
+      "name": "壁画怨灵",
+      "type": "normal",
+      "hp": 650,
+      "atk": 72,
+      "def": 12,
+      "baseCountdown": 3,
+      "skills": [
+        {
+          "skillId": "skill_mural_minor_stun",
+          "name": "壁画迷魂",
+          "type": "control",
+          "target": "single_random_hero",
+          "effect": "minor_stun",
+          "duration": 1,
+          "description": "随机控制1名英雄1回合；Web MVP中表现为该英雄本回合无法手动释放主动技能。"
+        }
+      ]
+    },
+    "enemy_corrupted_monk": {
+      "name": "妖化僧侣",
+      "type": "normal",
+      "hp": 700,
+      "atk": 60,
+      "def": 15,
+      "baseCountdown": 3,
+      "skills": [
+        {
+          "skillId": "skill_corrupted_monk_heal",
+          "name": "腐化诵经",
+          "type": "heal",
+          "target": "lowest_hp_enemy",
+          "healRate": 0.12,
+          "description": "为当前生命百分比最低的敌方单位恢复其最大生命12%。"
+        }
+      ]
+    },
+    "enemy_grotto_guard": {
+      "name": "石窟守卫",
+      "type": "normal",
+      "hp": 900,
+      "atk": 62,
+      "def": 25,
+      "baseCountdown": 4,
+      "skills": [
+        {
+          "skillId": "skill_grotto_guard_shield",
+          "name": "石窟护壁",
+          "type": "shield",
+          "target": "self",
+          "shieldRate": 0.15,
+          "duration": 2,
+          "description": "为自身获得最大生命15%的护盾，持续2回合。"
+        }
+      ]
+    },
+    "elite_quicksand_colossus": {
+      "name": "流沙巨像",
+      "type": "elite",
+      "hp": 1350,
+      "atk": 95,
+      "def": 37.5,
+      "baseCountdown": 3,
+      "role": "肉盾压迫",
+      "skills": [
+        {
+          "skillId": "skill_quicksand_colossus_sand_armor",
+          "name": "流沙重甲",
+          "type": "shield_pressure",
+          "target": "self",
+          "shieldRate": 0.25,
+          "duration": 2,
+          "extraEffect": {
+            "type": "taunt_pressure",
+            "description": "护盾存在期间，玩家普通攻击默认优先指向流沙巨像。"
+          },
+          "description": "流沙巨像获得自身最大生命25%的护盾，持续2回合，用于制造肉盾压迫。"
+        }
+      ]
+    },
+    "elite_mural_enchantress": {
+      "name": "壁画妖姬",
+      "type": "elite",
+      "hp": 975,
+      "atk": 110,
+      "def": 18,
+      "baseCountdown": 3,
+      "role": "控制干扰",
+      "skills": [
+        {
+          "skillId": "skill_mural_enchantress_charm",
+          "name": "壁画魅影",
+          "type": "control",
+          "target": "two_random_heroes",
+          "effect": "manual_skill_lock",
+          "duration": 1,
+          "description": "随机2名英雄1回合无法手动释放主动技能；若其技能释放方式为自动，则不受手动封锁影响。"
+        }
+      ]
+    },
+    "elite_mofo_afterimage": {
+      "name": "魔佛残像",
+      "type": "hidden_elite",
+      "hp": 1200,
+      "atk": 105,
+      "def": 30,
+      "baseCountdown": 3,
+      "role": "Boss机制预演",
+      "skills": [
+        {
+          "skillId": "skill_mofo_afterimage_minor_charge",
+          "name": "小佛怒蓄力",
+          "type": "charge_attack_preview",
+          "chargeTurns": 1,
+          "target": "all_heroes",
+          "damageMultiplier": 0.8,
+          "description": "魔佛残像蓄力1回合后，对全体英雄造成自身ATK 80%的伤害，用于预演Boss蓄力机制。"
+        }
+      ]
+    },
+    "boss_yehuo_mofo": {
+      "name": "业火魔佛",
+      "type": "boss",
+      "hp": 4000,
+      "atk": 140,
+      "def": 45,
+      "baseCountdown": 4,
+      "role": "第一章最终Boss / 标准挑战型",
+      "mainMechanic": {
+        "mechanicId": "boss_main_buddha_wrath_charge",
+        "name": "佛怒蓄力",
+        "type": "charge_attack",
+        "cooldownTurns": 4,
+        "chargeTurns": 1,
+        "target": "all_heroes",
+        "damageMultiplier": 1.0,
+        "executeBonus": {
+          "condition": "target_hp_rate_below_30_percent",
+          "extraDamageMultiplier": 0.5
+        },
+        "breakInterrupt": {
+          "status": "confirmed",
+          "choice": "C",
+          "type": "cancel_and_stun",
+          "condition": "蓄力期间 Boss Break 归零",
+          "effect": "取消本次佛怒蓄力，并使Boss眩晕1回合"
+        },
+        "description": "Boss每4回合进入蓄力，下回合对全体英雄造成Boss ATK 100%伤害；若目标生命低于30%，额外造成Boss ATK 50%伤害。蓄力期间若Boss Break归零，则取消本次技能并眩晕1回合。"
+      },
+      "randomSubMechanicPool": {
+        "status": "confirmed",
+        "choice": "A",
+        "rollRule": "每次进入Boss战时，从4个轻副机制中随机1个，本场战斗固定生效。",
+        "pool": [
+          {
+            "mechanicId": "boss_sub_burn_enhance",
+            "name": "业火蔓延",
+            "type": "burn_enhance",
+            "effect": "Boss普通攻击有30%概率附加灼烧，持续2回合。"
+          },
+          {
+            "mechanicId": "boss_sub_energy_interference",
+            "name": "魔佛低语",
+            "type": "energy_interference",
+            "effect": "每3回合随机降低2名英雄当前能量5%，向下取整；能量为0的英雄不会被选中。"
+          },
+          {
+            "mechanicId": "boss_sub_shield_enhance",
+            "name": "业障护体",
+            "type": "shield_enhance",
+            "effect": "Boss生命首次低于50%时，获得最大生命10%的护盾，持续2回合。"
+          },
+          {
+            "mechanicId": "boss_sub_blocker_spawn",
+            "name": "佛手镇压",
+            "type": "board_blocker_spawn",
+            "effect": "Boss每4回合随机在棋盘生成1个佛手障碍棋；Web MVP中障碍棋需要相邻消除2次移除。"
+          }
+        ]
+      }
+    }
+  },
+  "battles": [
+    {
+      "battleId": "battle_01",
+      "nodeType": "battle",
+      "name": "普通战斗01",
+      "difficultyIndex": 1,
+      "enemies": [
+        {
+          "enemyId": "enemy_quicksand_demon",
+          "count": 1,
+          "positions": [
+            "center"
+          ]
+        }
+      ],
+      "rewardProfile": "normal_battle"
+    },
+    {
+      "battleId": "battle_02",
+      "nodeType": "battle",
+      "name": "普通战斗02",
+      "difficultyIndex": 2,
+      "enemies": [
+        {
+          "enemyId": "enemy_mural_wraith",
+          "count": 1,
+          "positions": [
+            "center"
+          ]
+        }
+      ],
+      "rewardProfile": "normal_battle"
+    },
+    {
+      "battleId": "battle_03",
+      "nodeType": "battle",
+      "name": "普通战斗03",
+      "difficultyIndex": 3,
+      "enemies": [
+        {
+          "enemyId": "enemy_quicksand_demon",
+          "count": 1,
+          "positions": [
+            "left"
+          ]
+        },
+        {
+          "enemyId": "enemy_corrupted_monk",
+          "count": 1,
+          "positions": [
+            "right"
+          ]
+        }
+      ],
+      "rewardProfile": "normal_battle"
+    },
+    {
+      "battleId": "battle_04",
+      "nodeType": "battle",
+      "name": "普通战斗04",
+      "difficultyIndex": 4,
+      "enemies": [
+        {
+          "enemyId": "enemy_mural_wraith",
+          "count": 1,
+          "positions": [
+            "left"
+          ]
+        },
+        {
+          "enemyId": "enemy_grotto_guard",
+          "count": 1,
+          "positions": [
+            "right"
+          ]
+        }
+      ],
+      "rewardProfile": "normal_battle"
+    },
+    {
+      "battleId": "battle_05",
+      "nodeType": "battle",
+      "name": "普通战斗05",
+      "difficultyIndex": 5,
+      "enemies": [
+        {
+          "enemyId": "enemy_quicksand_demon",
+          "count": 1,
+          "positions": [
+            "left"
+          ]
+        },
+        {
+          "enemyId": "enemy_corrupted_monk",
+          "count": 1,
+          "positions": [
+            "center"
+          ]
+        },
+        {
+          "enemyId": "enemy_grotto_guard",
+          "count": 1,
+          "positions": [
+            "right"
+          ]
+        }
+      ],
+      "rewardProfile": "normal_battle"
+    },
+    {
+      "battleId": "elite_01",
+      "nodeType": "elite",
+      "name": "精英战斗01",
+      "status": "confirmed",
+      "orderNote": "Elite01固定为流沙巨像，先提供肉盾压迫体验。",
+      "enemies": [
+        {
+          "enemyId": "elite_quicksand_colossus",
+          "count": 1,
+          "positions": [
+            "center"
+          ]
+        }
+      ],
+      "rewardProfile": "elite_battle"
+    },
+    {
+      "battleId": "elite_02",
+      "nodeType": "elite",
+      "name": "精英战斗02",
+      "status": "confirmed",
+      "orderNote": "Elite02固定为壁画妖姬，后置提供控制干扰压力。",
+      "enemies": [
+        {
+          "enemyId": "elite_mural_enchantress",
+          "count": 1,
+          "positions": [
+            "center"
+          ]
+        }
+      ],
+      "rewardProfile": "elite_battle"
+    },
+    {
+      "battleId": "hidden_elite_01",
+      "nodeType": "hidden_elite",
+      "name": "隐藏精英：魔佛残像",
+      "status": "confirmed",
+      "trigger": {
+        "type": "event_choice",
+        "source": "specific_high_risk_event",
+        "condition": "玩家在特定事件中选择高风险选项后触发",
+        "designNote": "用于承接Roguelike风险收益选择，并提前预演Boss机制。"
+      },
+      "enemies": [
+        {
+          "enemyId": "elite_mofo_afterimage",
+          "count": 1,
+          "positions": [
+            "center"
+          ]
+        }
+      ],
+      "rewardProfile": "hidden_elite_battle"
+    },
+    {
+      "battleId": "boss_01",
+      "nodeType": "boss",
+      "name": "Boss战：业火魔佛",
+      "status": "confirmed",
+      "enemies": [
+        {
+          "enemyId": "boss_yehuo_mofo",
+          "count": 1,
+          "positions": [
+            "center"
+          ]
+        }
+      ],
+      "rewardProfile": "boss_battle"
+    }
+  ],
+  "rewardProfiles": {
+    "normal_battle": {
+      "buildChoice": {
+        "count": 3,
+        "rarityPool": [
+          "common",
+          "rare"
+        ]
+      },
+      "foyuan": 50
+    },
+    "elite_battle": {
+      "buildChoice": {
+        "count": 3,
+        "rarityPool": [
+          "rare",
+          "epic"
+        ]
+      },
+      "foyuan": 150
+    },
+    "hidden_elite_battle": {
+      "buildChoice": {
+        "count": 3,
+        "rarityPool": [
+          "rare",
+          "epic"
+        ]
+      },
+      "foyuan": 150,
+      "extra": {
+        "status": "confirmed",
+        "choice": "B",
+        "type": "extra_build",
+        "rarity": "rare",
+        "count": 1,
+        "description": "额外获得1个稀有Build，体现隐藏精英的风险收益。"
+      }
+    },
+    "boss_battle": {
+      "buildChoice": {
+        "count": 1,
+        "rarityPool": [
+          "legendary"
+        ]
+      },
+      "scroll": 150,
+      "chapterReward": {
+        "status": "confirmed",
+        "choice": "B",
+        "type": "standard_clear_reward",
+        "description": "第一章通关奖励采用标准型：150敦煌残卷 + 1个传奇Build；首通标记章节通关。",
+        "firstClear": {
+          "unlockNextChapter": true,
+          "saveClearedChapter": true
+        }
+      }
+    }
+  },
+  "pendingConfirm": []
+}
