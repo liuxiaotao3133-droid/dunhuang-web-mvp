@@ -8,6 +8,7 @@ import { LOBBY_LAYOUT } from '../ui/PageLayout';
 export class LobbyScene extends BaseScene {
   constructor() { super('LobbyScene'); }
   create(): void {
+    this.prepareResponsiveScene();
     this.fadeInPage();
     const save = loadSave();
     this.applyBackdrop('lobby');

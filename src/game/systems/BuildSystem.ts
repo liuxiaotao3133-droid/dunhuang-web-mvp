@@ -63,6 +63,23 @@ function buildById(buildId: string): BuildConfig | undefined {
   return (buildsConfig.builds as BuildConfig[]).find(build => build.id === buildId);
 }
 
+function archetypesForBuild(build: BuildConfig | undefined): string[] {
+  const tags = ((build as any)?.tags ?? []) as string[];
+  const archetypes: string[] = [];
+  if (tags.includes('fire') || tags.includes('burn')) archetypes.push('火系');
+  if (tags.includes('combo')) archetypes.push('连消');
+  if (tags.includes('shield') || tags.includes('defense') || tags.includes('survival') || tags.includes('heal')) archetypes.push('生存');
+  if (tags.includes('debuff') || tags.includes('control')) archetypes.push('诅咒');
+  return archetypes;
+}
+
+export function buildArchetypeHint(save: GameSave, candidateBuildId: string): string {
+  const ownedArchetypes = new Set(save.run.builds.flatMap(id => archetypesForBuild(buildById(id))));
+  const candidateArchetypes = archetypesForBuild(buildById(candidateBuildId));
+  const matched = candidateArchetypes.find(archetype => ownedArchetypes.has(archetype));
+  return matched ? `推荐：与你当前${matched}流派适配` : '';
+}
+
 function buildStackCount(save: GameSave, buildId: string): number {
   return save.run.builds.filter(id => id === buildId).length;
 }

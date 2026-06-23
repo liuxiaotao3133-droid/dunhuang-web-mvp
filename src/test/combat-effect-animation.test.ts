@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { createAttackEffectPlan, createCardClashAttackPlan, createCombatJuicePlan, createDramaticSkillEffectPlan, createEnemyThreatVisualState, createSkillEffectPlan, createSupportSkillEffectPlan } from '../game/ui/CombatEffectAnimation';
+import { createAttackEffectPlan, createCardClashAttackPlan, createCombatJuicePlan, createDamageNumberPlan, createDramaticSkillEffectPlan, createEnemyThreatVisualState, createSkillEffectPlan, createSupportSkillEffectPlan } from '../game/ui/CombatEffectAnimation';
 
 describe('普通攻击和技能释放特效规划', () => {
   test('普通攻击使用卡片对碰方案', () => {
@@ -64,16 +64,26 @@ describe('普通攻击和技能释放特效规划', () => {
     expect(support.duration).toBeGreaterThan(300);
   });
 
-  test('敌人威胁状态在低血量和Boss蓄力时给出表现层提示', () => {
-    const normal = createEnemyThreatVisualState(80, 100, false);
-    const lowHp = createEnemyThreatVisualState(20, 100, false);
-    const charging = createEnemyThreatVisualState(80, 100, true);
+  test('敌人威胁状态在低血量、行动意图和Boss蓄力时给出表现层提示', () => {
+    const normal = createEnemyThreatVisualState(80, 100, false, 'attack');
+    const lowHp = createEnemyThreatVisualState(20, 100, false, 'shield');
+    const charging = createEnemyThreatVisualState(80, 100, true, 'debuff');
 
-    expect(normal).toMatchObject({ lowHp: false, warningText: '' });
-    expect(lowHp).toMatchObject({ lowHp: true, warningText: '危' });
+    expect(normal).toMatchObject({ lowHp: false, warningText: '攻击' });
+    expect(lowHp).toMatchObject({ lowHp: true, warningText: '护盾' });
     expect(lowHp.frameColor).toBe(0xff6a2b);
     expect(charging).toMatchObject({ bossCharging: true, warningText: '蓄力' });
     expect(charging.pulse).toBe(true);
+  });
+
+  test('伤害飘字表现会区分普通伤害和暴击伤害', () => {
+    const normal = createDamageNumberPlan({ x: 200, y: 150 }, 88);
+    const critical = createDamageNumberPlan({ x: 200, y: 150 }, 188, true);
+
+    expect(normal.text).toBe('-88');
+    expect(normal.fontSize).toBeLessThan(critical.fontSize);
+    expect(critical.text).toBe('暴击 -188');
+    expect(critical.color).toBe('#ff6a2b');
   });
 
   test('战斗爽感规划会随Combo和技能强度提升镜头震动与顿帧', () => {

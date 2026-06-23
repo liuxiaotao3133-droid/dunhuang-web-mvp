@@ -5,6 +5,7 @@ import { createShopOffer, purchaseShopItem, refreshShopOffer, type ShopOffer } f
 import { getButtonAssetKey } from '../ui/UIAssets';
 import { getShopItemVisual } from '../ui/NonCombatPageVisuals';
 import { getShopBottomButtonPositions, getShopItemY, SHOP_LAYOUT } from '../ui/ShopLayout';
+import { gameAudio } from '../systems/AudioSystem';
 
 export class ShopScene extends BaseScene {
   private offer?: ShopOffer;
@@ -13,6 +14,7 @@ export class ShopScene extends BaseScene {
   constructor() { super('ShopScene'); }
 
   create(data: { profileId?: string } = {}): void {
+    this.prepareResponsiveScene();
     this.fadeInPage();
     this.offer = createShopOffer(shop, data.profileId ?? 'chapter_01_default_shop');
     this.render();
@@ -64,16 +66,22 @@ export class ShopScene extends BaseScene {
   private smallButton(x: number, y: number, label: string, onClick: () => void, width: number, height: number, fontSize: number, variant: 'primary' | 'secondary' = 'primary'): void {
     const bg = this.add.image(x, y, getButtonAssetKey(variant)).setDisplaySize(width, height).setInteractive({ useHandCursor: true });
     const text = this.add.text(x, y, label, { fontSize: `${fontSize}px`, color: '#fff4c7' }).setOrigin(0.5);
-    bg.on('pointerdown', onClick);
-    text.setInteractive({ useHandCursor: true }).on('pointerdown', onClick);
+    const playAndClick = () => {
+      gameAudio.play('button');
+      onClick();
+    };
+    bg.on('pointerdown', playAndClick);
+    text.setInteractive({ useHandCursor: true }).on('pointerdown', playAndClick);
   }
 
   private buy(itemId: string): void {
     const save = loadSave();
     const result = purchaseShopItem(save, this.offer!, itemId);
     if (!result.ok) {
+      gameAudio.play('notEnough');
       this.message = result.reason === 'not_enough_foyuan' ? '货币不足，请获取更多货币' : '无法购买';
     } else {
+      gameAudio.play('purchase');
       this.message = result.buildId ? `获得Build：${result.buildId}` : '购买成功';
       saveGame(save);
     }
@@ -84,8 +92,10 @@ export class ShopScene extends BaseScene {
     const save = loadSave();
     const result = refreshShopOffer(save, shop, this.offer!);
     if (!result.ok) {
+      gameAudio.play('notEnough');
       this.message = result.reason === 'not_enough_foyuan' ? '佛缘不足，无法刷新' : '刷新次数已达上限';
     } else {
+      gameAudio.play('reward');
       this.offer = result.offer;
       this.message = '商品已刷新';
       saveGame(save);

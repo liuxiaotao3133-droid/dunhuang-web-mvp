@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { calculateDamage, gainEnergyFromDamage } from '../game/systems/BattleSystem';
+import { calculateDamage, comboDamageMultiplier, gainEnergyFromDamage } from '../game/systems/BattleSystem';
 import { Match3System } from '../game/systems/Match3System';
 import { createInitialSave, advanceNode } from '../game/systems/SaveSystem';
 
@@ -11,6 +11,13 @@ describe('BattleSystem', () => {
   test('按伤害量10%向下取整获得能量且击杀立即满能量', () => {
     expect(gainEnergyFromDamage(73, false)).toBe(7);
     expect(gainEnergyFromDamage(1, true)).toBe(100);
+  });
+
+  test('连消次数越高，伤害奖励越高', () => {
+    expect(comboDamageMultiplier(1)).toBe(1);
+    expect(comboDamageMultiplier(2)).toBe(1.2);
+    expect(comboDamageMultiplier(3)).toBe(1.5);
+    expect(comboDamageMultiplier(5)).toBe(1.5);
   });
 });
 

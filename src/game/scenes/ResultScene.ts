@@ -1,7 +1,7 @@
 import { BaseScene } from './BaseScene';
 import buildsConfig from '../config/builds.json';
 import enemies from '../config/enemies.json';
-import { addBuildToRun, getBuildChoices } from '../systems/BuildSystem';
+import { addBuildToRun, buildArchetypeHint, getBuildChoices } from '../systems/BuildSystem';
 import { completeChapterRun, finishFailedRun } from '../systems/ChapterCompletionSystem';
 import { loadSave, saveGame } from '../systems/SaveSystem';
 import { createBuildChoiceLayout, shouldShowVictoryPromptBeforeBuildChoice } from '../ui/ResultRewardFlow';
@@ -9,11 +9,14 @@ import { createResultRewardVisualState, getRarityRewardBadge } from '../ui/Resul
 import { resultTitleText } from '../ui/ResultTitleText';
 import { wrapCjkText } from '../ui/TextLayout';
 import { RESULT_LAYOUT } from '../ui/PageLayout';
+import { gameAudio } from '../systems/AudioSystem';
 
 export class ResultScene extends BaseScene {
   constructor() { super('ResultScene'); }
   create(data: { title?: string; next?: string; rewardProfile?: string; buildChoice?: { rarityPool: string[]; count: number }; chapterComplete?: boolean; skipVictoryPrompt?: boolean }): void {
+    this.prepareResponsiveScene();
     this.fadeInPage();
+    gameAudio.play(data.title === 'Defeat' ? 'defeat' : 'victory');
     this.title(resultTitleText(data.title));
     this.add.image(215, RESULT_LAYOUT.titleBadgeY, data.title === 'Defeat' ? 'ui_defeat_title' : 'ui_victory_title').setDisplaySize(260, 70);
     if (data.title === 'Defeat') {
@@ -85,12 +88,16 @@ export class ResultScene extends BaseScene {
       this.add.circle(62, y, 24, badge.color, 0.82).setStrokeStyle(2, 0xfff0b8, 0.75);
       this.add.text(62, y, badge.label, { fontSize: '12px', color: '#2a100d', fontStyle: 'bold' }).setOrigin(0.5);
       this.add.text(215, y - 17, build.name, { fontSize: '18px', color: '#2a100d', fontStyle: 'bold' }).setOrigin(0.5);
-      this.add.text(215, y + 14, wrapCjkText(build.description ?? '', 18), {
+      this.add.text(215, y + 8, wrapCjkText(build.description ?? '', 18), {
         fontSize: '12px',
         color: '#3b2116',
         align: 'center',
         lineSpacing: 4
       }).setOrigin(0.5);
+      const archetypeHint = buildArchetypeHint(save, build.id);
+      if (archetypeHint) {
+        this.add.text(215, y + 31, archetypeHint, { fontSize: '11px', color: '#7a2e12', fontStyle: 'bold' }).setOrigin(0.5);
+      }
       card.on('pointerover', () => card.setDisplaySize(cardWidth * 1.02, cardHeight * 1.02));
       card.on('pointerout', () => card.setDisplaySize(cardWidth, cardHeight));
       card.on('pointerdown', () => {
@@ -108,6 +115,7 @@ export class ResultScene extends BaseScene {
         return;
       }
       const latestSave = loadSave();
+      gameAudio.play('reward');
       addBuildToRun(latestSave, selectedBuildId);
       if (data.chapterComplete) {
         saveGame(completeChapterRun(latestSave));

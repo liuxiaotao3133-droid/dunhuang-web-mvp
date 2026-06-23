@@ -2,18 +2,37 @@ import Phaser from 'phaser';
 import { GLOBAL_BACKGROUND_ASSET_KEY, getButtonAssetKey } from '../ui/UIAssets';
 import { createCoverBackgroundLayout } from '../ui/BackgroundLayout';
 import { createPageBackdropVisualState, createTextStyleToken, type PageBackdropKind } from '../ui/PageBackdropVisuals';
+import { createMobileContentCameraScroll, createSceneViewport, type ViewportSpec } from '../ui/ResponsiveLayout';
+import { gameAudio } from '../systems/AudioSystem';
 
 export class BaseScene extends Phaser.Scene {
+  protected viewport(): ViewportSpec {
+    return createSceneViewport(this);
+  }
+
+  protected prepareResponsiveScene(): ViewportSpec {
+    const viewport = this.viewport();
+    const scroll = createMobileContentCameraScroll(viewport);
+    this.cameras.main.setScroll(scroll.scrollX, scroll.scrollY);
+    this.cameras.main.setSize(viewport.width, viewport.height);
+    this.scale.once('resize', () => this.scene.restart());
+    return viewport;
+  }
+
   protected globalBackground(): Phaser.GameObjects.Image {
+    const viewport = this.viewport();
     const texture = this.textures.get(GLOBAL_BACKGROUND_ASSET_KEY).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
-    const layout = createCoverBackgroundLayout(texture.width, texture.height, 430, 920);
-    return this.add.image(215, 460, GLOBAL_BACKGROUND_ASSET_KEY).setDisplaySize(layout.width, layout.height);
+    const layout = createCoverBackgroundLayout(texture.width, texture.height, viewport.width, viewport.height);
+    const image = this.add.image(viewport.centerX, viewport.centerY, GLOBAL_BACKGROUND_ASSET_KEY).setDisplaySize(layout.width, layout.height);
+    image.setScrollFactor(0);
+    return image;
   }
 
   protected applyBackdrop(kind: PageBackdropKind = 'panel'): void {
+    const viewport = this.viewport();
     const visual = createPageBackdropVisualState(kind);
     this.globalBackground();
-    this.add.rectangle(215, 460, 430, 920, 0x120907, visual.baseOverlayAlpha);
+    this.add.rectangle(viewport.centerX, viewport.centerY, viewport.width, viewport.height, 0x120907, visual.baseOverlayAlpha).setScrollFactor(0);
   }
 
   protected addFocusPanel(x: number, y: number, width: number, height: number, kind: PageBackdropKind = 'panel'): Phaser.GameObjects.Rectangle {
@@ -57,6 +76,7 @@ export class BaseScene extends Phaser.Scene {
       hit.on('pointerup', () => {
         bg.clearTint();
         restoreButtonSize();
+        gameAudio.play('button');
         onClick();
       });
       hit.on('pointerupoutside', restoreButtonSize);

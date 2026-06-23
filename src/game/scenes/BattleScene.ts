@@ -1,10 +1,10 @@
 import { BaseScene } from './BaseScene';
 import heroes from '../config/heroes.json';
 import enemies from '../config/enemies.json';
-import { calculateDamage, createEnemiesForBattle, createUnit, firstAliveEnemy, gainEnergyFromDamage, gainPartyEnergyFromMatch, progressPlayerActionTurn, shouldEnterVictoryResult } from '../systems/BattleSystem';
+import { applyMatchDamage, comboDamageMultiplier, createEnemiesForBattle, createUnit, firstAliveEnemy, gainPartyEnergyFromMatch, progressPlayerActionTurn, shouldEnterVictoryResult } from '../systems/BattleSystem';
 import { createBossState, selectBossSubMechanic, type BossState } from '../systems/BossSystem';
 import { Match3System } from '../systems/Match3System';
-import { applyMatchBuildEffects, getBuildDamageMultiplier } from '../systems/BuildSystem';
+import { applyMatchBuildEffects, buildArchetypeHint, getBuildDamageMultiplier } from '../systems/BuildSystem';
 import { castActiveSkill, shouldPlayEnemySkillAnimation, shouldPlaySupportSkillAnimation, skillAnimationTargetId, supportSkillAnimationTargetId } from '../systems/SkillSystem';
 import { applyRunBuffsToParty } from '../systems/CampfireSystem';
 import { advanceNode, loadSave, saveGame, savePartyHpToRun } from '../systems/SaveSystem';
@@ -14,11 +14,12 @@ import { barFillWidth, getEnemyPortraitAssetKey, getHeroPortraitAssetKey, getSki
 import { createTutorialOverlayLayout, wrapTutorialMessage } from '../ui/TutorialOverlay';
 import { collectMatchedTilePoints, createClearAnimationPlan, createClearFeedbackPlan, createDropFillAnimationPlan, createSpecialBurstAnimationPlan, createSwapAnimationPlan, createTileVisualState, playClearAnimation, playClearFeedback, playDropFillAnimation, playSpecialBurst, playSwapAnimation } from '../ui/BoardAnimation';
 import { adjacentTilePoints, createSelectionOverlaySpec, playInvalidTileFeedback, playSkillUnavailableFeedback } from '../ui/BoardInteractionVisuals';
-import { createCardClashAttackPlan, createCombatJuicePlan, createDramaticSkillEffectPlan, createEnemyThreatVisualState, createSkillEffectPlan, createSupportSkillEffectPlan, playCardClashAttackEffect, playCombatJuice, playDramaticSkillEffect, playSkillEffect, playSupportSkillEffect, type EffectElement } from '../ui/CombatEffectAnimation';
+import { createCardClashAttackPlan, createCombatJuicePlan, createDamageNumberPlan, createDramaticSkillEffectPlan, createEnemyThreatVisualState, createSkillEffectPlan, createSupportSkillEffectPlan, playCardClashAttackEffect, playCombatJuice, playDramaticSkillEffect, playSkillEffect, playSupportSkillEffect, type EffectElement } from '../ui/CombatEffectAnimation';
 import { BATTLE_AREAS, BATTLE_LAYOUT, battleBoardStartX, battleBoardStartY, battleProgressText, buildTipText, enemySlotX, partySlotX, shouldShowBattleAreaDebugOverlay } from '../ui/BattleLayout';
 import { skillButtonViewState } from '../ui/SkillButtonPresenter';
 import { createBattleLogPanel, type BattleLogPanel } from '../ui/BattleLogPanel';
 import { ENEMY_TURN_TRANSITION_MS, canPlayerAct, completeEnemyTurn, consumePlayerAction, createBattleTurnState, expireTurnTimer, shouldFailByRoundLimit, turnHudText, type BattleTurnState } from '../systems/TurnSystem';
+import { gameAudio } from '../systems/AudioSystem';
 
 const colors: Record<ElementType, number> = { fire: 0xd95a2b, water: 0x4e8edb, wood: 0x56a66a, metal: 0xd6b45a, karma: 0x8a55c7 };
 
@@ -27,6 +28,7 @@ export class BattleScene extends BaseScene {
 
   constructor() { super('BattleScene'); }
   create(): void {
+    this.prepareResponsiveScene();
     this.fadeInPage();
     this.applyBackdrop('battle');
     const save = loadSave();
@@ -39,6 +41,7 @@ export class BattleScene extends BaseScene {
 
     const bossState = battle.nodeType === 'boss' ? this.initBossState(save) : undefined;
     const turnState = createBattleTurnState(battle.nodeType);
+    gameAudio.play('battleStart');
     this.drawTopBattleFrame(save.run.currentNodeIndex + 1, save.run.route.length);
     const hudLayer = this.add.container(0, 0);
     const skillLayer = this.add.container(0, 0);
@@ -117,7 +120,8 @@ export class BattleScene extends BaseScene {
     const list = aliveEnemies.length ? aliveEnemies : enemyList;
     list.forEach((enemy, index) => {
       const x = enemySlotX(index, list.length);
-      const threat = createEnemyThreatVisualState(enemy.hp, enemy.maxHp, Boolean(bossState?.charging && index === 0));
+      const intent = this.enemyIntent(enemy);
+      const threat = createEnemyThreatVisualState(enemy.hp, enemy.maxHp, Boolean(bossState?.charging && index === 0), intent);
       const frame = this.add.rectangle(x, BATTLE_LAYOUT.enemySlotY, 82, 86, 0x2d1b12, 0.72)
         .setStrokeStyle(threat.pulse ? 2 : 1, enemy.alive ? threat.frameColor : 0x706050, threat.frameAlpha);
       layer.add(frame);
@@ -134,7 +138,7 @@ export class BattleScene extends BaseScene {
         layer.add(this.add.text(x, BATTLE_LAYOUT.enemySlotY - 10, '👹', { fontSize: '30px' }).setOrigin(0.5));
       }
       if (threat.warningText) {
-        const badge = this.add.rectangle(x + 28, BATTLE_LAYOUT.enemySlotY - 38, threat.bossCharging ? 38 : 22, 18, threat.frameColor, 0.86).setStrokeStyle(1, 0xfff4c7, 0.8);
+        const badge = this.add.rectangle(x + 28, BATTLE_LAYOUT.enemySlotY - 38, threat.warningText.length > 1 ? 38 : 22, 18, threat.frameColor, 0.86).setStrokeStyle(1, 0xfff4c7, 0.8);
         const warning = this.add.text(x + 28, BATTLE_LAYOUT.enemySlotY - 38, threat.warningText, { fontSize: '10px', color: '#fff4c7', fontStyle: 'bold' }).setOrigin(0.5);
         layer.add([badge, warning]);
       }
@@ -147,6 +151,15 @@ export class BattleScene extends BaseScene {
       layer.add(this.add.rectangle(115, 184, barFillWidth(bossState.breakValue, bossState.breakMax, 200), 7, 0x7f5cff).setOrigin(0, 0.5));
       layer.add(this.add.text(215, 184, `${bossState.breakValue}/${bossState.breakMax}${bossState.charging ? ' · 蓄力中' : ''}`, { fontSize: '10px', color: '#fff4c7' }).setOrigin(0.5));
     }
+  }
+
+  private enemyIntent(enemy: RuntimeUnit): 'attack' | 'heal' | 'shield' | 'control' | 'debuff' {
+    const skill = (enemies.enemyBaseStats as any)[enemy.id]?.skills?.[0];
+    if (skill?.type === 'heal') return 'heal';
+    if (skill?.type === 'shield' || skill?.type === 'shield_pressure') return 'shield';
+    if (skill?.type === 'control') return 'control';
+    if (skill?.type === 'debuff') return 'debuff';
+    return 'attack';
   }
 
   private drawPartySlots(party: RuntimeUnit[], layer: Phaser.GameObjects.Container): void {
@@ -212,8 +225,10 @@ export class BattleScene extends BaseScene {
         }
         if (bossState) bossState.breakValue = Math.max(0, bossState.breakValue - 20);
         if (shouldPlayEnemySkillAnimation(result)) {
+          gameAudio.play('skill');
           this.playSkillAnimation(unit, party, enemyList, skillId, result.damages.reduce((sum, item) => sum + item.damage, 0), skillAnimationTargetId(result));
         } else if (shouldPlaySupportSkillAnimation(result)) {
+          gameAudio.play('supportSkill');
           this.playSupportSkillAnimation(unit, party, skillId, supportSkillAnimationTargetId(result));
         }
         messageText.setText(this.messageText( `${unit.name}释放技能`));
@@ -297,8 +312,8 @@ export class BattleScene extends BaseScene {
               if (!target) return;
               const context = { element: specialResult.element, totalRemoved: specialResult.removed, comboCount: 1 };
               gainPartyEnergyFromMatch(party, specialResult.removed);
-              const dmg = this.dealMatchDamage(hero, target, Math.max(1, specialResult.removed / 3), getBuildDamageMultiplier(loadSave(), context));
-              this.playAttackAnimation(target, enemyList);
+              const dmg = applyMatchDamage(hero, target, Math.max(1, specialResult.removed / 3), getBuildDamageMultiplier(loadSave(), context));
+              this.playAttackAnimation(target, enemyList, dmg, specialResult.type === 'god_orb');
               const buildResult = applyMatchBuildEffects(loadSave(), context, party, enemyList);
               if (bossState) bossState.breakValue = Math.max(0, bossState.breakValue - specialResult.removed * 5);
               const turnResult = this.consumeActionAndMaybeProgressTurn(turnState, turnText, party, enemyList, messageText, battleLog, hudLayer, battle, bossState);
@@ -308,7 +323,7 @@ export class BattleScene extends BaseScene {
               this.refreshBattleHud(party, enemyList, bossState, hudLayer);
               this.refreshSkillButtons(party, enemyList, battle, messageText, battleLog, hudLayer, skillLayer, turnState, turnText, bossState);
               this.showBossChargeTutorialIfNeeded(bossState);
-              hint.setText(`Combo 1 · ${specialResult.type === 'god_orb' ? '神珠' : '元素珠'}消除 ${specialResult.removed} 个棋子`);
+              hint.setText(`Combo 1 · ${specialResult.type === 'god_orb' ? '神珠' : specialResult.type === 'blast_orb' ? '爆破珠' : '元素珠'}消除 ${specialResult.removed} 个棋子`);
               playClearFeedback(this, createClearFeedbackPlan([{ row: tile.row, col: tile.col, x, y }], 1, specialResult.removed, colors[tile.element]));
               this.time.delayedCall(230, () => {
                 renderBoard();
@@ -365,8 +380,8 @@ export class BattleScene extends BaseScene {
             if (!target) return;
             const context = { element: board[to.row][to.col].element, totalRemoved: result.totalRemoved, comboCount: result.steps.length };
             gainPartyEnergyFromMatch(party, result.totalRemoved);
-            const dmg = this.dealMatchDamage(hero, target, Math.max(1, result.totalRemoved / 3), getBuildDamageMultiplier(loadSave(), context));
-            this.playAttackAnimation(target, enemyList);
+            const dmg = applyMatchDamage(hero, target, Math.max(1, result.totalRemoved / 3), getBuildDamageMultiplier(loadSave(), context), comboDamageMultiplier(result.steps.length));
+            this.playAttackAnimation(target, enemyList, dmg, result.steps.length >= 3);
             const buildResult = applyMatchBuildEffects(loadSave(), context, party, enemyList);
             if (bossState) bossState.breakValue = Math.max(0, bossState.breakValue - result.totalRemoved * 5);
             const turnResult = this.consumeActionAndMaybeProgressTurn(turnState, turnText, party, enemyList, messageText, battleLog, hudLayer, battle, bossState);
@@ -461,17 +476,29 @@ export class BattleScene extends BaseScene {
 
   private finishActionIfNeeded(turnState: BattleTurnState, enemyList: RuntimeUnit[], party: RuntimeUnit[], battle: any): void {
     if (shouldEnterVictoryResult(enemyList)) {
+      gameAudio.play('victory');
       this.win(loadSave(), battle, party);
       return;
     }
     if (party.every(unit => !unit.alive) || shouldFailByRoundLimit(turnState, false)) {
+      gameAudio.play('defeat');
       this.scene.start('ResultScene', { title: 'Defeat', next: 'LobbyScene' });
     }
   }
 
-  private playAttackAnimation(target: RuntimeUnit, enemyList: RuntimeUnit[]): void {
+  private playAttackAnimation(target: RuntimeUnit, enemyList: RuntimeUnit[], damage = 0, isCritical = false): void {
+    gameAudio.play('attack');
+    gameAudio.play('enemyHit');
     const targetPoint = this.enemyPoint(target, enemyList);
     playCardClashAttackEffect(this, createCardClashAttackPlan({ x: 215, y: BATTLE_LAYOUT.boardY }, targetPoint));
+    this.playDamageNumber(targetPoint, damage, isCritical);
+  }
+
+  private playDamageNumber(point: { x: number; y: number }, damage: number, isCritical: boolean): void {
+    if (damage <= 0) return;
+    const plan = createDamageNumberPlan(point, damage, isCritical);
+    const text = this.add.text(plan.x, plan.y - 32, plan.text, { fontSize: `${plan.fontSize}px`, color: plan.color, fontStyle: 'bold', stroke: '#3a1208', strokeThickness: 3 }).setOrigin(0.5).setDepth(30);
+    this.tweens.add({ targets: text, y: text.y - plan.floatDistance, alpha: 0, duration: plan.duration, ease: 'Sine.easeOut', onComplete: () => text.destroy() });
   }
 
   private playSkillAnimation(caster: RuntimeUnit, party: RuntimeUnit[], enemyList: RuntimeUnit[], skillId: string, damage: number, targetId?: string): void {
@@ -523,6 +550,7 @@ export class BattleScene extends BaseScene {
       const enemy = enemyList.find(unit => unit.id === action.enemyId && unit.alive) ?? enemyList.find(unit => unit.id === action.enemyId);
       const target = party.find(unit => unit.id === action.targetId) ?? party.find(unit => unit.alive);
       if (!enemy || !target || action.type !== 'attack') return;
+      gameAudio.play('attack');
       playSkillEffect(this, createSkillEffectPlan(this.enemyPoint(enemy, enemyList), this.partyPoint(target, party)));
     });
   }
@@ -538,17 +566,6 @@ export class BattleScene extends BaseScene {
     return { x: partySlotX(Math.max(0, party.findIndex(unit => unit === target))), y: BATTLE_LAYOUT.partyAreaY - 12 };
   }
 
-  private dealMatchDamage(attacker: RuntimeUnit, defender: RuntimeUnit, multiplier: number, buildMultiplier: number): number {
-    const damage = calculateDamage({ atk: attacker.atk, multiplier, buildMultiplier, defenderDef: defender.def });
-    const shieldDamage = Math.min(defender.shield, damage);
-    const hpDamage = damage - shieldDamage;
-    defender.shield -= shieldDamage;
-    defender.hp = Math.max(0, defender.hp - hpDamage);
-    defender.alive = defender.hp > 0;
-    if (attacker.alive) attacker.energy = Math.min(100, attacker.energy + gainEnergyFromDamage(damage, !defender.alive));
-    if (defender.alive) defender.energy = Math.min(100, defender.energy + gainEnergyFromDamage(hpDamage, false));
-    return damage;
-  }
 
   private showTutorialOnce(flag: 'first_match' | 'skill_ready' | 'boss_charge_break', message: string, context = {}): void {
     if (this.tutorialOverlayActive) return;

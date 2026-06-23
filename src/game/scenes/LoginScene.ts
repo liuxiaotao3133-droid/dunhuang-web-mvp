@@ -6,6 +6,7 @@ export class LoginScene extends BaseScene {
   constructor() { super('LoginScene'); }
 
   create(): void {
+    this.prepareResponsiveScene();
     this.fadeInPage();
     this.applyBackdrop('login');
     this.add.rectangle(LOGIN_LAYOUT.logoPlate.x, LOGIN_LAYOUT.logoPlate.y, LOGIN_LAYOUT.logoPlate.width, LOGIN_LAYOUT.logoPlate.height, 0x120907, 0.18).setStrokeStyle(1, 0xd6b45a, 0.28);

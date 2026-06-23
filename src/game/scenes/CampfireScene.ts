@@ -7,6 +7,7 @@ import { CAMPFIRE_LAYOUT } from '../ui/PageLayout';
 export class CampfireScene extends BaseScene {
   constructor() { super('CampfireScene'); }
   create(): void {
+    this.prepareResponsiveScene();
     this.fadeInPage();
     this.title('篝火');
     this.add.rectangle(CAMPFIRE_LAYOUT.panel.x, CAMPFIRE_LAYOUT.panel.y, CAMPFIRE_LAYOUT.panel.width, CAMPFIRE_LAYOUT.panel.height, 0x2a160f, 0.54).setStrokeStyle(2, 0xd6b45a, 0.6);

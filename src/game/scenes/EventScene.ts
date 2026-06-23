@@ -12,6 +12,7 @@ export class EventScene extends BaseScene {
   constructor() { super('EventScene'); }
 
   create(): void {
+    this.prepareResponsiveScene();
     this.fadeInPage();
     this.title('随机事件');
     const event = this.pickEvent();

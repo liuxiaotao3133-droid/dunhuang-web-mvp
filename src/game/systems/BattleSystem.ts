@@ -25,12 +25,18 @@ export function gainEnergyFromDamage(damage: number, killed: boolean): number {
   return Math.floor(damage * 0.1);
 }
 
+export function comboDamageMultiplier(comboCount: number): number {
+  if (comboCount >= 3) return 1.5;
+  if (comboCount >= 2) return 1.2;
+  return 1;
+}
+
 export function createUnit(id: string, name: string, stats: { hp: number; atk: number; def: number }): RuntimeUnit {
   return { id, name, maxHp: stats.hp, hp: stats.hp, atk: stats.atk, def: stats.def, energy: 0, shield: 0, alive: true, statuses: [] };
 }
 
-export function dealDamage(attacker: RuntimeUnit, defender: RuntimeUnit, multiplier = 1): number {
-  const damage = calculateDamage({ atk: attacker.atk, multiplier, defenderDef: effectiveDef(defender) });
+export function applyMatchDamage(attacker: RuntimeUnit, defender: RuntimeUnit, multiplier: number, buildMultiplier: number, comboMultiplier = 1): number {
+  const damage = calculateDamage({ atk: attacker.atk, multiplier, comboMultiplier, buildMultiplier, defenderDef: effectiveDef(defender) });
   const shieldDamage = Math.min(defender.shield, damage);
   const hpDamage = damage - shieldDamage;
   defender.shield -= shieldDamage;
@@ -39,6 +45,10 @@ export function dealDamage(attacker: RuntimeUnit, defender: RuntimeUnit, multipl
   if (attacker.alive) attacker.energy = Math.min(100, attacker.energy + gainEnergyFromDamage(damage, !defender.alive));
   if (defender.alive) defender.energy = Math.min(100, defender.energy + gainEnergyFromDamage(hpDamage, false));
   return damage;
+}
+
+export function dealDamage(attacker: RuntimeUnit, defender: RuntimeUnit, multiplier = 1): number {
+  return applyMatchDamage(attacker, defender, multiplier, 1, 1);
 }
 
 export function gainPartyEnergyFromMatch(party: RuntimeUnit[], removedCount: number): number {

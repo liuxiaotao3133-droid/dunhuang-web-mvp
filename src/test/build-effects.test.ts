@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { createUnit } from '../game/systems/BattleSystem';
 import { createInitialSave } from '../game/systems/SaveSystem';
-import { applyMatchBuildEffects, getBuildDamageMultiplier } from '../game/systems/BuildSystem';
+import { applyMatchBuildEffects, getBuildDamageMultiplier, buildArchetypeHint } from '../game/systems/BuildSystem';
 
 describe('Build effects', () => {
   test('业火余烬按重复次数和递减规则提高火元素伤害倍率', () => {
@@ -51,5 +51,13 @@ describe('Build effects', () => {
 
     expect(party[0].energy).toBe(20);
     expect(enemies[0].breakValue).toBe(25);
+  });
+
+  test('Build选择会根据当前已有词条提示适配流派', () => {
+    const save = createInitialSave();
+    save.run.builds = ['build_common_001', 'build_common_006'];
+
+    expect(buildArchetypeHint(save, 'build_epic_002')).toBe('推荐：与你当前连消流派适配');
+    expect(buildArchetypeHint(save, 'build_common_001')).toBe('推荐：与你当前火系流派适配');
   });
 });

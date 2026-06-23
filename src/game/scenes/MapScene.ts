@@ -1,9 +1,9 @@
 import { BaseScene } from './BaseScene';
 import { loadSave, saveGame } from '../systems/SaveSystem';
-import { MAP_BACKGROUND_ASSET_KEY, getMapNodeAssetKey } from '../ui/UIAssets';
+import { getMapNodeAssetKey } from '../ui/UIAssets';
 import { createMapNodeViewModels } from '../systems/RunControlSystem';
 import { MAP_ACTION_BUTTON_Y, MAP_BACK_BUTTON_Y, MAP_CURRENT_LABEL_X } from '../ui/AcceptanceUILayout';
-import { createCoverBackgroundPlacement } from '../ui/BackgroundLayout';
+import { createMobileContentCameraScroll } from '../ui/ResponsiveLayout';
 import { createMapNodeVisualState, createMapRouteLineVisualState, createMapPageBackdropVisualState } from '../ui/MapPageVisuals';
 import { MAP_ROUTE_NODE_START_Y, MAP_ROUTE_PANEL_CENTER_Y } from '../ui/MapLayout';
 
@@ -18,12 +18,13 @@ function sceneForNode(nodeId: string): string {
 export class MapScene extends BaseScene {
   constructor() { super('MapScene'); }
   create(): void {
+    const viewport = this.prepareResponsiveScene();
     this.fadeInPage();
     const backdropVisual = createMapPageBackdropVisualState();
-    const mapTexture = this.textures.get(MAP_BACKGROUND_ASSET_KEY).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
-    const mapBackground = createCoverBackgroundPlacement(mapTexture.width, mapTexture.height, 430, 920);
-    this.add.image(mapBackground.x, mapBackground.y, MAP_BACKGROUND_ASSET_KEY).setDisplaySize(mapBackground.width, mapBackground.height);
-    this.add.rectangle(215, 460, 430, 920, 0x120907, backdropVisual.baseOverlayAlpha);
+    const scroll = createMobileContentCameraScroll(viewport);
+    this.globalBackground();
+    this.add.rectangle(viewport.centerX + scroll.scrollX, viewport.centerY + scroll.scrollY, viewport.width, viewport.height, 0x120907, backdropVisual.baseOverlayAlpha)
+      .setScrollFactor(0);
     this.add.rectangle(215, 42, 360, 76, 0x120907, backdropVisual.titlePlateAlpha).setStrokeStyle(1, 0xd6b45a, 0.42);
     this.add.image(215, 36, 'ui_title_bar').setDisplaySize(320, 64);
     this.add.text(215, 36, '第一章行军图', { fontSize: '20px', color: '#ffd27a', fontStyle: 'bold', stroke: '#4a2514', strokeThickness: 3 }).setOrigin(0.5);

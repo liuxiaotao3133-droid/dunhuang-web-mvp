@@ -14,8 +14,14 @@ import { ResultScene } from './game/scenes/ResultScene';
 new Phaser.Game({
   type: Phaser.CANVAS,
   parent: 'app',
-  width: 430,
-  height: 920,
+  width: window.innerWidth,
+  height: window.innerHeight,
   backgroundColor: '#17100c',
+  scale: {
+    mode: Phaser.Scale.RESIZE,
+    parent: 'app',
+    width: '100%',
+    height: '100%'
+  },
   scene: [BootScene, LoginScene, LobbyScene, HeroScene, MapScene, BattleScene, EventScene, ShopScene, CampfireScene, ResultScene]
 });

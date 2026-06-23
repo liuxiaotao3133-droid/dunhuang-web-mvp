@@ -92,6 +92,16 @@ export interface CombatJuicePlan {
   overlayDuration: number;
 }
 
+export interface DamageNumberPlan {
+  x: number;
+  y: number;
+  text: string;
+  fontSize: number;
+  color: string;
+  floatDistance: number;
+  duration: number;
+}
+
 const elementColors: Record<EffectElement, number> = {
   fire: 0xff6a2b,
   water: 0x76c7ff,
@@ -108,15 +118,28 @@ const elementGlyphs: Record<EffectElement, string> = {
   karma: '咒印'
 };
 
-export function createEnemyThreatVisualState(hp: number, maxHp: number, bossCharging = false): EnemyThreatVisualState {
+export function createEnemyThreatVisualState(hp: number, maxHp: number, bossCharging = false, intent?: 'attack' | 'heal' | 'shield' | 'control' | 'debuff'): EnemyThreatVisualState {
   const lowHp = maxHp > 0 && hp / maxHp <= 0.3;
+  const intentText = intent === 'attack' ? '攻击' : intent === 'heal' ? '治疗' : intent === 'shield' ? '护盾' : intent === 'control' ? '控制' : intent === 'debuff' ? '干扰' : '';
   return {
     lowHp,
     bossCharging,
     frameColor: bossCharging ? 0x7f5cff : lowHp ? 0xff6a2b : 0xd6b45a,
-    frameAlpha: bossCharging || lowHp ? 0.95 : 0.75,
-    warningText: bossCharging ? '蓄力' : lowHp ? '危' : '',
+    frameAlpha: bossCharging || lowHp || intentText ? 0.95 : 0.75,
+    warningText: bossCharging ? '蓄力' : intentText || (lowHp ? '危' : ''),
     pulse: bossCharging || lowHp
+  };
+}
+
+export function createDamageNumberPlan(point: EffectPoint, damage: number, isCritical = false): DamageNumberPlan {
+  return {
+    x: point.x,
+    y: point.y,
+    text: isCritical ? `暴击 -${damage}` : `-${damage}`,
+    fontSize: isCritical ? 22 : 16,
+    color: isCritical ? '#ff6a2b' : '#fff4c7',
+    floatDistance: isCritical ? 42 : 30,
+    duration: isCritical ? 760 : 620
   };
 }
 

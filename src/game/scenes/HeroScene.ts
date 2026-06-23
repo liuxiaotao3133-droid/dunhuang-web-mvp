@@ -9,6 +9,7 @@ export class HeroScene extends BaseScene {
   constructor() { super('HeroScene'); }
 
   create(): void {
+    this.prepareResponsiveScene();
     this.fadeInPage();
     this.title('英雄图鉴');
     this.add.rectangle(HERO_LAYOUT.panel.x, HERO_LAYOUT.panel.y, HERO_LAYOUT.panel.width, HERO_LAYOUT.panel.height, 0x2a160f, 0.58).setStrokeStyle(2, 0xd6b45a, 0.65);

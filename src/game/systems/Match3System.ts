@@ -1,6 +1,6 @@
 import type { ElementType } from '../types/GameTypes';
 
-export type SpecialTileType = 'element_orb' | 'god_orb';
+export type SpecialTileType = 'element_orb' | 'god_orb' | 'blast_orb';
 export interface Tile { element: ElementType; row: number; col: number; specialType?: SpecialTileType; }
 export interface Match { element: ElementType; tiles: Tile[]; }
 export interface BoardPosition { row: number; col: number; }
@@ -117,6 +117,12 @@ export class Match3System {
       board.flat().forEach(current => {
         if (current.element === tile.element) removed.add(`${current.row}:${current.col}`);
       });
+    } else if (tile.specialType === 'blast_orb') {
+      for (let row = position.row - 1; row <= position.row + 1; row++) {
+        for (let col = position.col - 1; col <= position.col + 1; col++) {
+          if (this.isInside(board, { row, col })) removed.add(`${row}:${col}`);
+        }
+      }
     } else {
       for (let row = 0; row < board.length; row++) {
         for (let col = 0; col < (board[0]?.length ?? 0); col++) {
@@ -130,6 +136,16 @@ export class Match3System {
   }
 
   private static specialsFromMatches(matches: Match[]): CreatedSpecialTile[] {
+    const byElement = new Map<ElementType, Tile[]>();
+    matches.forEach(match => byElement.set(match.element, [...(byElement.get(match.element) ?? []), ...match.tiles]));
+    const shapeSpecials = [...byElement.entries()].flatMap(([element, tiles]) => {
+      const counts = new Map<string, number>();
+      tiles.forEach(tile => counts.set(`${tile.row}:${tile.col}`, (counts.get(`${tile.row}:${tile.col}`) ?? 0) + 1));
+      const pivot = tiles.find(tile => (counts.get(`${tile.row}:${tile.col}`) ?? 0) > 1);
+      return pivot ? [{ type: 'blast_orb' as const, element, row: pivot.row, col: pivot.col }] : [];
+    });
+    if (shapeSpecials.length > 0) return shapeSpecials;
+
     return matches.flatMap(match => {
       if (match.tiles.length < 4) return [];
       const anchor = match.tiles[Math.floor(match.tiles.length / 2)];

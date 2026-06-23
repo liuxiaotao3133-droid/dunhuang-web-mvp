@@ -33,6 +33,19 @@ describe('Match3System special tiles', () => {
     expect(board.flat().some(tile => tile.specialType === 'god_orb')).toBe(true);
   });
 
+  test('T形或L形消除生成范围爆破珠', () => {
+    const board = Match3System.fromElements([
+      ['wood', 'fire', 'water'],
+      ['fire', 'fire', 'fire'],
+      ['metal', 'fire', 'karma']
+    ]);
+
+    const result = Match3System.resolve(board, [...elements], 13);
+
+    expect(result.specialTilesCreated).toContainEqual(expect.objectContaining({ type: 'blast_orb', element: 'fire', row: 1, col: 1 }));
+    expect(board.flat().some(tile => tile.specialType === 'blast_orb')).toBe(true);
+  });
+
   test('点击元素珠触发同元素全局消除', () => {
     const board = Match3System.fromElements([
       ['fire', 'water', 'fire'],
@@ -45,5 +58,19 @@ describe('Match3System special tiles', () => {
 
     expect(result.removed).toBe(4);
     expect(board.flat().every(tile => tile.element)).toBe(true);
+  });
+
+  test('点击范围爆破珠触发九宫格范围消除', () => {
+    const board = Match3System.fromElements([
+      ['fire', 'water', 'wood'],
+      ['metal', 'karma', 'fire'],
+      ['water', 'wood', 'metal']
+    ]);
+    board[1][1].specialType = 'blast_orb';
+
+    const result = Match3System.activateSpecialTile(board, { row: 1, col: 1 }, [...elements], 17);
+
+    expect(result.removed).toBe(9);
+    expect(result.type).toBe('blast_orb');
   });
 });
