@@ -38,11 +38,11 @@ export const BATTLE_LAYOUT: BattleLayoutSpec = {
   boardY: 535,
   boardSize: 40,
   turnHudY: 365,
-  hintY: 693,
-  battleLogY: 735,
+  hintY: 708,
+  battleLogY: 750,
   battleLogHeight: 58,
-  skillY: 815,
-  buildTipY: 880
+  skillY: 820,
+  buildTipY: 885
 };
 
 export function shouldShowBattleAreaDebugOverlay(): boolean {

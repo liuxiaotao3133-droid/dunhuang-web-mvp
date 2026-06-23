@@ -42,7 +42,8 @@ describe('Battle layout spec', () => {
 
   it('places the compact three-line battle log between board hint and skill buttons without overlap', () => {
     expect(BATTLE_LAYOUT.battleLogHeight).toBe(58);
-    expect(BATTLE_LAYOUT.battleLogY).toBe(735);
+    expect(BATTLE_LAYOUT.hintY).toBe(708);
+    expect(BATTLE_LAYOUT.battleLogY).toBe(750);
     expect(BATTLE_LAYOUT.battleLogY).toBeGreaterThan(BATTLE_LAYOUT.hintY);
     expect(BATTLE_LAYOUT.battleLogY - BATTLE_LAYOUT.battleLogHeight / 2).toBeGreaterThanOrEqual(BATTLE_LAYOUT.hintY + 5);
     expect(BATTLE_LAYOUT.skillY - 34).toBeGreaterThanOrEqual(BATTLE_LAYOUT.battleLogY + BATTLE_LAYOUT.battleLogHeight / 2 + 5);

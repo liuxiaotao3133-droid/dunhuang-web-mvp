@@ -13,6 +13,7 @@ import type { ElementType, RuntimeUnit } from '../types/GameTypes';
 import { barFillWidth, getEnemyPortraitAssetKey, getHeroPortraitAssetKey, getSkillButtonAssetKey, tileAssetKey } from '../ui/UIAssets';
 import { createTutorialOverlayLayout, wrapTutorialMessage } from '../ui/TutorialOverlay';
 import { collectMatchedTilePoints, createClearAnimationPlan, createClearFeedbackPlan, createDropFillAnimationPlan, createSpecialBurstAnimationPlan, createSwapAnimationPlan, createTileVisualState, playClearAnimation, playClearFeedback, playDropFillAnimation, playSpecialBurst, playSwapAnimation } from '../ui/BoardAnimation';
+import { adjacentTilePoints, createSelectionOverlaySpec, playInvalidTileFeedback, playSkillUnavailableFeedback } from '../ui/BoardInteractionVisuals';
 import { createCardClashAttackPlan, createCombatJuicePlan, createDramaticSkillEffectPlan, createEnemyThreatVisualState, createSkillEffectPlan, createSupportSkillEffectPlan, playCardClashAttackEffect, playCombatJuice, playDramaticSkillEffect, playSkillEffect, playSupportSkillEffect, type EffectElement } from '../ui/CombatEffectAnimation';
 import { BATTLE_AREAS, BATTLE_LAYOUT, battleBoardStartX, battleBoardStartY, battleProgressText, buildTipText, enemySlotX, partySlotX, shouldShowBattleAreaDebugOverlay } from '../ui/BattleLayout';
 import { skillButtonViewState } from '../ui/SkillButtonPresenter';
@@ -197,16 +198,16 @@ export class BattleScene extends BaseScene {
         bg.setDisplaySize(skillButtonPressedSize, skillButtonPressedSize);
         this.time.delayedCall(90, () => bg.setDisplaySize(skillButtonSize, skillButtonSize));
         if (!canPlayerAct(turnState)) {
-          messageText.setText(this.messageText( '敌人回合中，无法释放技能'));
+          playSkillUnavailableFeedback(this, bg, messageText, this.messageText('敌人回合中，无法释放技能'));
           return;
         }
         if (!unit.alive) {
-          messageText.setText(this.messageText( `${unit.name}已阵亡，无法释放技能`));
+          playSkillUnavailableFeedback(this, bg, messageText, this.messageText(`${unit.name}已阵亡，无法释放技能`));
           return;
         }
         const result = castActiveSkill(unit, party, enemyList, skillId);
         if (!result.success) {
-          messageText.setText(this.messageText( result.reason === 'caster_dead' ? `${unit.name}已阵亡，无法释放技能` : `${unit.name}能量不足`));
+          playSkillUnavailableFeedback(this, bg, messageText, this.messageText(result.reason === 'caster_dead' ? `${unit.name}已阵亡，无法释放技能` : `${unit.name}能量不足`));
           return;
         }
         if (bossState) bossState.breakValue = Math.max(0, bossState.breakValue - 20);
@@ -237,24 +238,39 @@ export class BattleScene extends BaseScene {
     const tileObjects = new Map<string, Phaser.GameObjects.Image>();
     const tileDecorations = new Map<string, Phaser.GameObjects.GameObject[]>();
     const selectionObjects: Phaser.GameObjects.GameObject[] = [];
+    const adjacentHintObjects: Phaser.GameObjects.GameObject[] = [];
     let selected: { row: number; col: number } | undefined;
     let boardLocked = false;
     const hint = this.add.text(215, BATTLE_LAYOUT.hintY, 'Combo 0  ·  点击相邻棋子交换', { fontSize: '13px', color: '#ffd27a', backgroundColor: '#3a2417', padding: { x: 12, y: 6 } }).setOrigin(0.5);
     this.showTutorialOnce('first_match', '新手提示：点击两个上下左右相邻的棋子交换，形成三个及以上同色即可攻击敌人。');
 
+    const clearAdjacentHints = () => {
+      adjacentHintObjects.forEach(obj => obj.destroy());
+      adjacentHintObjects.length = 0;
+    };
+
     const clearSelection = () => {
       selectionObjects.forEach(obj => obj.destroy());
       selectionObjects.length = 0;
+      clearAdjacentHints();
     };
 
     const drawSelection = (row: number, col: number) => {
       clearSelection();
       const x = startX + col * size;
       const y = startY + row * size;
-      const ring = this.add.circle(x, y, 17, 0xffd27a, 0.12).setStrokeStyle(3, 0xffd27a, 1);
-      const corner = this.add.rectangle(x, y, 34, 34, 0xffffff, 0).setStrokeStyle(2, 0xfff4c7, 0.9);
-      this.tweens.add({ targets: ring, scale: 1.18, alpha: 0.45, duration: 420, yoyo: true, repeat: -1 });
+      const spec = createSelectionOverlaySpec(size);
+      const ring = this.add.circle(x, y, spec.ringRadius, spec.color, 0.12).setStrokeStyle(3, spec.color, 1).setDepth(13);
+      const corner = this.add.rectangle(x, y, spec.cornerSize, spec.cornerSize, 0xffffff, 0).setStrokeStyle(2, 0xfff4c7, 0.9).setDepth(13);
+      this.tweens.add({ targets: ring, scale: 1.18, alpha: 0.45, duration: spec.pulseDurationMs, yoyo: true, repeat: -1 });
       selectionObjects.push(ring, corner);
+      adjacentTilePoints(row, col, board.length, board[0]?.length ?? 0).forEach(point => {
+        const hintX = startX + point.col * size;
+        const hintY = startY + point.row * size;
+        const hintRing = this.add.circle(hintX, hintY, Math.max(12, size * 0.32), 0xffd27a, 0).setStrokeStyle(2, 0xffd27a, 0.56).setDepth(12);
+        this.tweens.add({ targets: hintRing, scale: 1.16, alpha: 0.34, duration: 520, yoyo: true, repeat: -1 });
+        adjacentHintObjects.push(hintRing);
+      });
     };
 
     const renderBoard = () => {
@@ -314,7 +330,11 @@ export class BattleScene extends BaseScene {
             const swapped = Match3System.swap(board, from, to);
             if (!swapped) {
               hint.setText('只能交换上下左右相邻棋子');
-              renderBoard();
+              const fromObject = tileObjects.get(`${from.row}:${from.col}`);
+              const toObject = tileObjects.get(`${to.row}:${to.col}`);
+              playInvalidTileFeedback(this, [fromObject, toObject].filter((item): item is Phaser.GameObjects.Image => Boolean(item)), hint);
+              selected = to;
+              drawSelection(to.row, to.col);
               return;
             }
 
@@ -328,6 +348,7 @@ export class BattleScene extends BaseScene {
             if (result.totalRemoved === 0) {
               Match3System.swap(board, to, from);
               hint.setText('未形成三消，本次交换无效');
+              playInvalidTileFeedback(this, [fromObject, toObject].filter((item): item is Phaser.GameObjects.Image => Boolean(item)), hint);
               if (fromObject && toObject) {
                 playSwapAnimation(this, fromObject, toObject, createSwapAnimationPlan(fromPoint, toPoint, true), () => {
                   boardLocked = false;
